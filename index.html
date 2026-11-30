@@ -3,11 +3,18 @@
 <head>
 <meta charset="utf-8">
 <script>
-  // Opened from the Hakeem app (?app=1, kept for this visit): no APK downloads on the page (Google Play policy).
-  try { if (/[?&]app=1(&|$)/.test(location.search)) sessionStorage.setItem('hk_app', '1'); if (sessionStorage.getItem('hk_app') === '1') document.documentElement.classList.add('in-app'); } catch (e) { if (/[?&]app=1(&|$)/.test(location.search)) document.documentElement.classList.add('in-app'); }
+  // Opened from the Hakeem app (kept for this visit): no APK downloads on the page.
+  // ?app=1 = Google Play build: no prices or purchase either (Google Play policy).
+  // ?app=2 = direct-download build: plans and subscription stay (owner, 2026-11-30).
+  (function () {
+    var m = location.search.match(/[?&]app=([12])(&|$)/), a = m ? m[1] : null, c = document.documentElement.classList;
+    try { if (a) sessionStorage.setItem('hk_app', a); a = sessionStorage.getItem('hk_app') || a; } catch (e) { }
+    if (a === '1') c.add('in-app'); else if (a === '2') c.add('in-app-direct');
+  })();
 </script>
 <style>
-  .in-app #download, .in-app a[href^="/download"], .in-app a[href$=".apk"], .in-app a[href="#download"], .in-app .dl-only { display:none !important; }
+  .in-app #download, .in-app a[href^="/download"], .in-app a[href$=".apk"], .in-app a[href="#download"], .in-app .dl-only,
+  .in-app-direct #download, .in-app-direct a[href^="/download"], .in-app-direct a[href$=".apk"], .in-app-direct a[href="#download"], .in-app-direct .dl-only { display:none !important; }
   /* No prices or purchase flow inside the app (Google Play payments policy). */
   .in-app #pricing, .in-app .buy-only, .in-app #sub-modal { display:none !important; }
   /* Shown only when the server says subscriptions are configured (/api/sub/plans ready). */
