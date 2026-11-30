@@ -409,6 +409,21 @@
   #sub-s4 h3 { color:var(--pri); }
 
 </style>
+<script>
+  // API on hakeemsim.com with a fallback to www.hakeemsim.com (same server); the address that answered is used first next time.
+  window.hkApi = function (path, opts) {
+    var bases = ['https://hakeemsim.com', 'https://www.hakeemsim.com'], first = 0;
+    try { first = Number(sessionStorage.getItem('hk_api') || 0) % bases.length; } catch (e) { }
+    var order = [bases[first], bases[1 - first]];
+    var go = function (i) {
+      return fetch(order[i] + path, opts).then(function (r) {
+        try { sessionStorage.setItem('hk_api', String(bases.indexOf(order[i]))); } catch (e) { }
+        return r;
+      }, function (err) { if (i + 1 < order.length) return go(i + 1); throw err; });
+    };
+    return go(0);
+  };
+</script>
 </head>
 <body>
 
@@ -654,7 +669,7 @@
     function msg(t, kind) { var m = $('trial-msg'); m.textContent = t || ''; m.className = 'trial-msg' + (kind ? ' ' + kind : ''); }
     function step(n) { [1, 2, 3].forEach(function (i) { $('trial-s' + i).classList.toggle('on', i === n); }); msg(''); }
     function post(path, body) {
-      return fetch('https://hakeemsim.com/api/trial/' + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+      return hkApi('/api/trial/' + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
         .then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
         .catch(function () { return { ok: false, message: 'No connection. Please try again.' }; });
     }
@@ -694,7 +709,7 @@
     };
   })();
   // Show the button only while the trial is open.
-  fetch('https://hakeemsim.com/api/trial/status', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+  hkApi('/api/trial/status', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
     if (!d || !d.open) return;
     document.documentElement.classList.add('trial-on');
     var u = new Date(d.until + 'T00:00:00Z');
@@ -771,7 +786,7 @@
     function msg(t, kind) { var m = $('sub-msg'); m.textContent = t || ''; m.className = 'trial-msg' + (kind ? ' ' + kind : ''); }
     function step(n) { [1, 2, 3, 4].forEach(function (i) { $('sub-s' + i).classList.toggle('on', i === n); }); msg(''); }
     function post(path, body) {
-      return fetch('https://hakeemsim.com/api/sub/' + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+      return hkApi('/api/sub/' + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
         .then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
         .catch(function () { return { ok: false, message: 'No connection. Please try again.' }; });
     }
@@ -826,7 +841,7 @@
         if (f.size > 5 * 1024 * 1024) { msg('The file is too large. The limit is 5 MB.', 'err'); return; }
         var fd = new FormData(); fd.append('order', order.invoice.id); fd.append('token', order.token); fd.append('file', f);
         busy('sub-pay', true, 'Sending…');
-        fetch('https://hakeemsim.com/api/sub/receipt', { method: 'POST', body: fd }).then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
+        hkApi('/api/sub/receipt', { method: 'POST', body: fd }).then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
           .catch(function () { return { ok: false, message: 'No connection. Please try again.' }; })
           .then(function (r) {
             busy('sub-pay', false, 'Subscribe');
@@ -842,7 +857,7 @@
     };
   })();
   // USDT prices, when the owner sets them (vars USDT_M1 / USDT_M6).
-  fetch('https://hakeemsim.com/api/sub/plans', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+  hkApi('/api/sub/plans', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
     if (d && d.ready) document.documentElement.classList.add('sub-on');
     (d && d.plans || []).forEach(function (p) {
       var el = document.querySelector('[data-usdt="' + p.id + '"]'); if (!el || !p.usdt) return;
