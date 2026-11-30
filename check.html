@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hakeem connection check</title>
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<style>
+  :root { --bg:#FAF7F4; --card:#fff; --ink:#1C1917; --muted:#57534E; --line:#EBE3DC; --pri:#B83B28; --ok:#16A34A; --okbg:#DCFCE7; --bad:#DC2626; --badbg:#FEE2E2; --wait:#D97706; --waitbg:#FEF3C7; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+  .wrap { max-width:520px; margin:0 auto; padding:20px 16px 40px; }
+  h1 { font-size:22px; margin:0 0 4px; color:var(--pri); letter-spacing:.06em; }
+  p.lead { margin:0 0 16px; color:var(--muted); font-size:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:14px; margin:0 0 12px; }
+  .row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 0; border-bottom:1px solid var(--line); }
+  .row:last-child { border-bottom:0; }
+  .name { font-weight:600; font-size:14px; }
+  .host { color:var(--muted); font-size:12px; word-break:break-all; }
+  .pill { font-size:13px; font-weight:700; padding:4px 10px; border-radius:999px; white-space:nowrap; }
+  .ok { color:var(--ok); background:var(--okbg); } .bad { color:var(--bad); background:var(--badbg); } .wait { color:var(--wait); background:var(--waitbg); }
+  .nets { display:flex; flex-wrap:wrap; gap:8px; }
+  .nets button { flex:1 1 30%; font:inherit; font-size:14px; padding:9px 6px; border-radius:12px; border:1px solid var(--line); background:#fff; color:var(--ink); cursor:pointer; }
+  .nets button.on { background:var(--pri); border-color:var(--pri); color:#fff; font-weight:700; }
+  .go { width:100%; font:inherit; font-weight:700; font-size:16px; padding:13px; border:0; border-radius:12px; background:var(--pri); color:#fff; cursor:pointer; }
+  .meta { font-size:12px; color:var(--muted); text-align:center; margin-top:10px; }
+  .summary { font-weight:700; text-align:center; font-size:15px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>HAKEEM</h1>
+  <p class="lead"><b>Connection check.</b> Choose your network, tap the button, wait a few seconds, then send us a screenshot of this page.</p>
+
+  <div class="card">
+    <p class="name" style="margin:0 0 8px">1. Your network</p>
+    <div class="nets" id="nets"></div>
+  </div>
+
+  <div class="card">
+    <p class="name" style="margin:0 0 4px">2. Hakeem addresses</p>
+    <div id="list"></div>
+  </div>
+
+  <button class="go" id="go" type="button">Check now</button>
+  <div class="card" id="sum" style="display:none;margin-top:12px"><p class="summary" id="sumtext"></p></div>
+  <p class="meta" id="meta"></p>
+</div>
+<script>
+  // Each address is tried with a no-cors request (the answer cannot be read, but a reply at all proves the address
+  // is reachable from this network). 10 s timeout. Nothing is sent anywhere: the result stays on this screen.
+  var TARGETS = [
+    { name: 'Website', url: 'https://hakeemsim.com/assets/icon-192.png' },
+    { name: 'Website (www)', url: 'https://www.hakeemsim.com/assets/icon-192.png' },
+    { name: 'App content server', url: 'https://content.hakeemsim.com/v1/index.sig' },
+    { name: 'App backup server', url: 'https://medsim-content.hagoalomadah747.workers.dev/v1/index.sig' },
+    { name: 'App download (GitHub)', url: 'https://github.com/hakeemsim/hakeemsim.github.io/releases' },
+    { name: 'This page (GitHub copy)', url: location.origin + location.pathname.replace(/[^\/]*$/, '') + 'assets/favicon.png' }
+  ];
+  var NETS = ['Zain', 'MTN', 'Sudani', 'Wi-Fi', 'Other'];
+  var net = '';
+  var $ = function (id) { return document.getElementById(id); };
+  function hostOf(u) { try { return new URL(u).host; } catch (e) { return u; } }
+  function renderNets() {
+    $('nets').innerHTML = NETS.map(function (n) { return '<button type="button" class="' + (n === net ? 'on' : '') + '" data-n="' + n + '">' + n + '</button>'; }).join('');
+    Array.prototype.forEach.call($('nets').querySelectorAll('button'), function (b) { b.onclick = function () { net = b.getAttribute('data-n'); renderNets(); stamp(); }; });
+  }
+  function renderList(state) {
+    $('list').innerHTML = TARGETS.map(function (t, i) {
+      var s = state[i] || { k: '', t: '—' };
+      return '<div class="row"><div><div class="name">' + t.name + '</div><div class="host">' + hostOf(t.url) + '</div></div>' +
+        '<span class="pill ' + s.k + '">' + s.t + '</span></div>';
+    }).join('');
+  }
+  function stamp(extra) {
+    var d = new Date();
+    $('meta').textContent = (net ? 'Network: ' + net + ' · ' : 'Network not chosen · ') + d.toLocaleString('en-GB', { timeZone: 'Africa/Khartoum' }) + ' (Sudan time)' + (extra || '');
+  }
+  function check(url) {
+    var t0 = Date.now(), ctl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 10000);
+    return fetch(url + (url.indexOf('?') < 0 ? '?' : '&') + 'c=' + t0, { mode: 'no-cors', cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+      .then(function () { clearTimeout(timer); return { ok: true, ms: Date.now() - t0 }; })
+      .catch(function () { clearTimeout(timer); return { ok: false, ms: Date.now() - t0 }; });
+  }
+  function run() {
+    var state = TARGETS.map(function () { return { k: 'wait', t: 'Checking…' }; });
+    renderList(state); $('go').disabled = true; $('go').textContent = 'Checking…'; $('sum').style.display = 'none';
+    Promise.all(TARGETS.map(function (t, i) {
+      return check(t.url).then(function (r) {
+        state[i] = r.ok ? { k: 'ok', t: '✓ Works · ' + (r.ms / 1000).toFixed(1) + ' s' } : { k: 'bad', t: '✗ Blocked / no reply' };
+        renderList(state); return r.ok;
+      });
+    })).then(function (res) {
+      var n = res.filter(Boolean).length;
+      $('sumtext').textContent = n === res.length ? 'All Hakeem addresses work on this network ✓' : (res.length - n) + ' of ' + res.length + ' addresses do not open on this network';
+      $('sum').style.display = 'block'; $('go').disabled = false; $('go').textContent = 'Check again'; stamp();
+    });
+  }
+  renderNets(); renderList([]); stamp();
+  $('go').onclick = run;
+</script>
+</body>
+</html>
