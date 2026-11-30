@@ -654,7 +654,7 @@
     function msg(t, kind) { var m = $('trial-msg'); m.textContent = t || ''; m.className = 'trial-msg' + (kind ? ' ' + kind : ''); }
     function step(n) { [1, 2, 3].forEach(function (i) { $('trial-s' + i).classList.toggle('on', i === n); }); msg(''); }
     function post(path, body) {
-      return fetch('/api/trial/' + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+      return fetch('https://hakeemsim.com/api/trial/' + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
         .then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
         .catch(function () { return { ok: false, message: 'No connection. Please try again.' }; });
     }
@@ -694,7 +694,7 @@
     };
   })();
   // Show the button only while the trial is open.
-  fetch('/api/trial/status', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+  fetch('https://hakeemsim.com/api/trial/status', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
     if (!d || !d.open) return;
     document.documentElement.classList.add('trial-on');
     var u = new Date(d.until + 'T00:00:00Z');
@@ -771,7 +771,7 @@
     function msg(t, kind) { var m = $('sub-msg'); m.textContent = t || ''; m.className = 'trial-msg' + (kind ? ' ' + kind : ''); }
     function step(n) { [1, 2, 3, 4].forEach(function (i) { $('sub-s' + i).classList.toggle('on', i === n); }); msg(''); }
     function post(path, body) {
-      return fetch('/api/sub/' + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+      return fetch('https://hakeemsim.com/api/sub/' + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
         .then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
         .catch(function () { return { ok: false, message: 'No connection. Please try again.' }; });
     }
@@ -826,7 +826,7 @@
         if (f.size > 5 * 1024 * 1024) { msg('The file is too large. The limit is 5 MB.', 'err'); return; }
         var fd = new FormData(); fd.append('order', order.invoice.id); fd.append('token', order.token); fd.append('file', f);
         busy('sub-pay', true, 'Sending…');
-        fetch('/api/sub/receipt', { method: 'POST', body: fd }).then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
+        fetch('https://hakeemsim.com/api/sub/receipt', { method: 'POST', body: fd }).then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
           .catch(function () { return { ok: false, message: 'No connection. Please try again.' }; })
           .then(function (r) {
             busy('sub-pay', false, 'Subscribe');
@@ -842,7 +842,7 @@
     };
   })();
   // USDT prices, when the owner sets them (vars USDT_M1 / USDT_M6).
-  fetch('/api/sub/plans', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+  fetch('https://hakeemsim.com/api/sub/plans', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
     if (d && d.ready) document.documentElement.classList.add('sub-on');
     (d && d.plans || []).forEach(function (p) {
       var el = document.querySelector('[data-usdt="' + p.id + '"]'); if (!el || !p.usdt) return;
