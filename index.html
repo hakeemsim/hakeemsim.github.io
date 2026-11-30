@@ -415,11 +415,19 @@
     var bases = ['https://hakeemsim.com', 'https://www.hakeemsim.com'], first = 0;
     try { first = Number(sessionStorage.getItem('hk_api') || 0) % bases.length; } catch (e) { }
     var order = [bases[first], bases[1 - first]];
+    // reads (prices, trial status) give up on an address after 5 s; sends (email, code, receipt) are never repeated early
+    var read = !opts || !opts.method || opts.method === 'GET';
     var go = function (i) {
-      return fetch(order[i] + path, opts).then(function (r) {
+      var o = opts, timer = null;
+      if (read && i + 1 < order.length && window.AbortController) {
+        var ctl = new AbortController(); o = Object.assign({}, opts || {}, { signal: ctl.signal });
+        timer = setTimeout(function () { ctl.abort(); }, 5000);
+      }
+      return fetch(order[i] + path, o).then(function (r) {
+        if (timer) clearTimeout(timer);
         try { sessionStorage.setItem('hk_api', String(bases.indexOf(order[i]))); } catch (e) { }
         return r;
-      }, function (err) { if (i + 1 < order.length) return go(i + 1); throw err; });
+      }, function (err) { if (timer) clearTimeout(timer); if (i + 1 < order.length) return go(i + 1); throw err; });
     };
     return go(0);
   };
