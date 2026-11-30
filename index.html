@@ -136,7 +136,7 @@
   .feature { background:var(--card); border:1px solid var(--soft); border-radius:18px; padding:22px; box-shadow:var(--shadow); }
   .feature h3 { margin:8px 0 6px; font-size:17px; font-weight:600; } .feature p { margin:0; color:var(--muted); font-size:14.5px; }
 
-  /* characters: Dr. Hakeem & Nurse Salma (fictional) */
+  /* characters: Dr. Hakeem (fictional) */
   .hero-art { position:relative; justify-self:center; width:min(420px, 86vw); aspect-ratio:1/1.05; }
   .hero-art .heart-art { position:absolute; left:0; top:4%; width:72%; }
   .hero-art .hero-char { position:absolute; right:2%; bottom:0; height:100%; width:auto; filter:drop-shadow(0 18px 24px rgba(26,20,48,.22)); }
@@ -341,6 +341,45 @@
   .faq summary::after { color:var(--pri); }
   .download { background:radial-gradient(ellipse 60% 70% at 50% 0%, var(--hero-a), transparent 70%); }
 
+  /* narrow phones: brand, theme, Plans and Download fit on one line */
+  @media (max-width: 430px) { nav .links { gap:8px; } .brand { font-size:17px; letter-spacing:.12em; gap:8px; } .brand img { width:30px; height:30px; }
+                              .btn-sm { padding:8px 11px; font-size:13.5px; } }
+
+  /* voice: Dr. Hakeem's voice in cases and article stories */
+  .voice-grid { display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); gap:32px; align-items:center; }
+  .voice-art { position:relative; display:flex; justify-content:center; align-items:flex-end; min-height:300px; }
+  .voice-art::before { content:""; position:absolute; inset:12% 8% 0; border-radius:50%;
+                       background:radial-gradient(circle, color-mix(in srgb, var(--pri) 18%, transparent), transparent 68%); }
+  .voice-art img { position:relative; height:400px; width:auto; filter:drop-shadow(0 18px 28px rgba(0,0,0,.18)); }
+  .voice-badge { position:absolute; top:10%; right:6%; display:inline-flex; gap:6px; align-items:center; padding:8px 12px; border-radius:999px;
+                 background:var(--card); border:1px solid var(--line); font-weight:700; font-size:13px; color:var(--pri); box-shadow:0 8px 20px rgba(0,0,0,.08); }
+  .voice-eq { display:inline-flex; gap:2px; align-items:flex-end; height:14px; }
+  .voice-eq i { width:3px; border-radius:2px; background:var(--pri); height:40%; }
+  @media (prefers-reduced-motion: no-preference) {
+    .voice-eq i { animation:hk-eq 1s ease-in-out infinite; } .voice-eq i:nth-child(2) { animation-delay:-.3s; } .voice-eq i:nth-child(3) { animation-delay:-.6s; }
+    @keyframes hk-eq { 0%,100% { height:30%; } 50% { height:100%; } } }
+  .voice-cards { display:grid; gap:12px; }
+  .voice-card { display:flex; gap:14px; align-items:flex-start; border:1px solid var(--line); border-radius:18px; padding:16px 18px; background:var(--card); }
+  .voice-card .ic { flex:none; }
+  .voice-card h3 { margin:2px 0 4px; font-size:17px; font-weight:600; }
+  .voice-card p { margin:0; color:var(--muted); font-size:14.5px; }
+  .samples-title { margin:20px 0 10px; font-weight:600; font-size:15px; }
+  .samples { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .sample { display:flex; align-items:center; gap:12px; width:100%; border:1px solid var(--line); border-radius:14px; padding:10px 12px;
+            background:var(--card); cursor:pointer; font:inherit; color:var(--ink); text-align:left; transition:border-color .2s ease, transform .2s ease; }
+  .sample:hover { border-color:color-mix(in srgb, var(--pri) 45%, var(--line)); transform:translateY(-2px); }
+  .sample.playing { border-color:var(--pri); }
+  .sample .pp { flex:none; width:40px; height:40px; border-radius:50%; display:grid; place-items:center; color:#fff;
+                background:linear-gradient(135deg,var(--pri),var(--pri-d)); }
+  .sample .pp svg { width:16px; height:16px; fill:currentColor; }
+  .sample .meta { flex:1; min-width:0; }
+  .sample .meta b { display:block; font-size:14px; } .sample .meta small { color:var(--muted); font-size:12px; }
+  .sample .bar { display:block; height:3px; border-radius:3px; background:var(--line); margin-top:6px; overflow:hidden; }
+  .sample .bar i { display:block; height:100%; width:0; background:var(--pri); }
+  .voice-note { margin:12px 0 0; color:var(--muted); font-size:13px; }
+  @media (max-width: 860px) { .voice-grid { grid-template-columns:1fr; gap:18px; } .voice-art { min-height:0; } .voice-art img { height:260px; } }
+  @media (max-width: 480px) { .samples { grid-template-columns:1fr; } }
+
   /* modals keep their layout; terracotta details only */
   .trial-key { border-color:var(--pri); }
   .must { border-color:var(--pri); }
@@ -446,11 +485,12 @@
   <div class="wrap">
     <a class="brand" href="#"><img src="assets/icon-192.png" alt=""><span class="glow-text">HAKEEM</span></a>
     <div class="links">
-      <a href="#how">How it works</a><a href="#specialties">Specialties</a><a href="#help">Help</a><a class="buy-only" href="#pricing">Pricing</a>
+      <a href="#how">How it works</a><a href="#specialties">Specialties</a><a href="#voice">Voice</a><a href="#help">Help</a>
       <button class="theme-btn" id="theme" type="button" aria-label="Switch between light and dark mode" title="Light / dark mode">
         <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
         <svg class="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
       </button>
+      <a class="btn btn-primary btn-sm buy-only" href="#pricing">Plans</a>
       <a class="btn btn-primary btn-sm" href="#download">Download</a>
     </div>
   </div>
@@ -504,20 +544,27 @@
   </div>
 </section>
 
-<section id="team" style="padding-top:10px">
+<section id="voice">
   <div class="wrap">
-    <div class="section-title"><h2>Meet Dr. Hakeem &amp; Nurse Salma</h2><p>The faces of our case challenges and reels.</p></div>
-    <div class="team">
-      <div class="member">
-        <img src="assets/characters/hakeem-explaining.webp" width="268" height="760" loading="lazy" alt="Dr. Hakeem explaining">
-        <div class="bio"><span class="role">Your senior</span><h3>Dr. Hakeem</h3><p>Asks the questions a good senior would ask, pushes you to commit to a diagnosis, then shares the clinical pearl.</p></div>
-      </div>
-      <div class="member">
-        <img src="assets/characters/salma-thumbs-up.webp" width="247" height="760" loading="lazy" alt="Nurse Salma giving a thumbs up">
-        <div class="bio"><span class="role">Your nurse</span><h3>Nurse Salma</h3><p>Reports the vitals, reminds you what is still pending, and cheers you on when you get it right.</p></div>
+    <div class="section-title"><h2>Hear Dr. Hakeem</h2><p>Cases and articles now come with sound, in Arabic or English. Listen to a sample below.</p></div>
+    <div class="voice-grid">
+      <div class="voice-art"><img src="assets/characters/hakeem-explaining.webp" width="268" height="760" loading="lazy" alt="Dr. Hakeem explaining a case"><span class="voice-badge"><span class="voice-eq" aria-hidden="true"><i></i><i></i><i></i></span> Arabic · English</span></div>
+      <div>
+        <div class="voice-cards">
+          <div class="voice-card"><div class="ic"><svg class="hk-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg></div><div><h3>A voice in your cases</h3><p>Dr. Hakeem welcomes you to the patient, praises good decisions, and explains the case when you finish. Hospital sounds and a heart monitor set the scene.</p></div></div>
+          <div class="voice-card"><div class="ic"><svg class="hk-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></svg></div><div><h3>Articles as stories</h3><p>Listen to Dr. Hakeem tell the case as a short story. It keeps playing with the screen off, with play and skip controls in your notifications.</p></div></div>
+          <div class="voice-card"><div class="ic"><svg class="hk-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg></div><div><h3>Your choice, every case</h3><p>Voice and sounds, sounds only, or mute, and Arabic or English, picked before each case. All the text stays on screen.</p></div></div>
+        </div>
+        <p class="samples-title">Listen to a sample</p>
+        <div class="samples">
+          <button type="button" class="sample" data-src="assets/voice/welcome-ar.mp3" aria-label="Play: Case welcome, Arabic · 8 s"><span class="pp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span><span class="meta"><b>Case welcome</b><small>Arabic · 8 s</small><span class="bar"><i></i></span></span></button>
+          <button type="button" class="sample" data-src="assets/voice/welcome-en.mp3" aria-label="Play: Case welcome, English · 5 s"><span class="pp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span><span class="meta"><b>Case welcome</b><small>English · 5 s</small><span class="bar"><i></i></span></span></button>
+          <button type="button" class="sample" data-src="assets/voice/story-ar.mp3" aria-label="Play: Article story, Arabic · 30 s preview"><span class="pp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span><span class="meta"><b>Article story</b><small>Arabic · 30 s preview</small><span class="bar"><i></i></span></span></button>
+          <button type="button" class="sample" data-src="assets/voice/story-en.mp3" aria-label="Play: Article story, English · 30 s preview"><span class="pp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span><span class="meta"><b>Article story</b><small>English · 30 s preview</small><span class="bar"><i></i></span></span></button>
+        </div>
+        <p class="voice-note">Voice is being added to the cases in batches. The samples are from case #1001, a 27-year-old with chest pain. Dr. Hakeem is a fictional character, not a real doctor.</p>
       </div>
     </div>
-    <p class="team-note">Dr. Hakeem and Nurse Salma are fictional characters, not real healthcare workers.</p>
   </div>
 </section>
 
@@ -537,36 +584,6 @@
       <span class="chip">Dermatology<small data-spec="dermatology">21</small></span>
       <span class="chip">Ophthalmology<small data-spec="ophthalmology">22</small></span>
     </div>
-  </div>
-</section>
-
-<section>
-  <div class="wrap">
-    <div class="section-title"><h2>Built for real learning</h2></div>
-    <div class="features">
-      <div class="feature"><div class="ic"><svg class="hk-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></div><h3>Honest scoring</h3><p>Points for the right actions, penalties for harmful or wasted ones, and a clear breakdown at the end.</p></div>
-      <div class="feature"><div class="ic"><svg class="hk-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg></div><h3>Articles library</h3><p>A review article for every case. Search by keyword or specialty and revise after each diagnosis.</p></div>
-      <div class="feature"><div class="ic"><svg class="hk-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></svg></div><h3>Clinical images</h3><p>ECGs, X-rays, scans and clinical photos from the original case reports.</p></div>
-      <div class="feature"><div class="ic"><svg class="hk-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M8.5 16.43a5 5 0 0 1 7 0"/><path d="M5 12.86a10 10 0 0 1 5.17-2.69"/><path d="M19 12.86a10 10 0 0 0-2-1.43"/><path d="M2 8.82a15 15 0 0 1 4.18-2.65"/><path d="M22 8.82a15 15 0 0 0-11.29-3.76"/><path d="m2 2 20 20"/></svg></div><h3>Works offline</h3><p>Cases are saved on your phone after the first download, so you can practise anywhere.</p></div>
-      <div class="feature"><div class="ic"><svg class="hk-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15.48 12.89 1.51 8.53a.5.5 0 0 1-.81.47l-3.58-2.69a1 1 0 0 0-1.2 0l-3.59 2.69a.5.5 0 0 1-.8-.47l1.51-8.53"/><circle cx="12" cy="8" r="6"/></svg></div><h3>Levels &amp; badges</h3><p>Earn XP, climb from Medical Student to Attending, and see exactly what each badge needs.</p></div>
-      <div class="feature"><div class="ic"><svg class="hk-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2h4"/><path d="M12 14l3-3"/><circle cx="12" cy="14" r="8"/></svg></div><h3>Timed exams</h3><p>50-question exams at five difficulty levels, built from the cases and articles, with the correct answers at the end.</p></div>
-      <div class="feature"><div class="ic"><svg class="hk-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.27 21a2 2 0 0 0 3.46 0"/><path d="M3.26 15.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 13.96 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.41 5.96-2.74 7.33"/></svg></div><h3>Always up to date</h3><p>New cases arrive automatically with a notice of what was added, and the app tells you when a new version is ready.</p></div>
-    </div>
-  </div>
-</section>
-
-<section id="help">
-  <div class="wrap">
-    <div class="section-title"><h2>Help &amp; questions</h2><p>Quick answers about installing and using Hakeem.</p></div>
-    <div class="faq">
-      <details class="dl-only"><summary>How do I install the app?</summary><p>Tap <b>Download APK</b> below. When Android asks, allow installing apps from your browser, then open the file. If the download does not start, use the GitHub mirror.</p></details>
-      <details><summary>Does it work without internet?</summary><p>Yes. Connect once so the app can download the cases and articles; after that you can practise offline. Connect again from time to time to receive new cases.</p></details>
-      <details><summary>How do I get new cases?</summary><p>New cases are added from our server regularly. The app shows a message listing how many were added in each specialty &mdash; no reinstall needed.</p></details>
-      <details><summary>How do updates work?</summary><p>When a new version is released the app shows an update notice at start-up. You can choose <b>Later</b>, but each version becomes required 7 days after release. Updating keeps your progress.</p></details>
-      <details><summary>Will I lose my progress if I change phones?</summary><p>Progress is saved on your phone. Contact us before changing phones and we will help you move what you can.</p></details>
-      <details class="dl-only"><summary>The site or download does not open on my network</summary><p>Some networks block our site. Use the GitHub mirror link on this page, or try another network.</p></details>
-    </div>
-    <div class="help-cta"><a class="btn btn-ghost" href="https://wa.me/249910981837">💬 Ask us on WhatsApp</a></div>
   </div>
 </section>
 
@@ -594,11 +611,26 @@
   </div>
 </section>
 
+<section>
+  <div class="wrap">
+    <div class="section-title"><h2>Built for real learning</h2></div>
+    <div class="features">
+      <div class="feature"><div class="ic"><svg class="hk-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></div><h3>Honest scoring</h3><p>Points for the right actions, penalties for harmful or wasted ones, and a clear breakdown at the end.</p></div>
+      <div class="feature"><div class="ic"><svg class="hk-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg></div><h3>Articles library</h3><p>A review article for every case. Search by keyword or specialty and revise after each diagnosis.</p></div>
+      <div class="feature"><div class="ic"><svg class="hk-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></svg></div><h3>Clinical images</h3><p>ECGs, X-rays, scans and clinical photos from the original case reports.</p></div>
+      <div class="feature"><div class="ic"><svg class="hk-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M8.5 16.43a5 5 0 0 1 7 0"/><path d="M5 12.86a10 10 0 0 1 5.17-2.69"/><path d="M19 12.86a10 10 0 0 0-2-1.43"/><path d="M2 8.82a15 15 0 0 1 4.18-2.65"/><path d="M22 8.82a15 15 0 0 0-11.29-3.76"/><path d="m2 2 20 20"/></svg></div><h3>Works offline</h3><p>Cases are saved on your phone after the first download, so you can practise anywhere.</p></div>
+      <div class="feature"><div class="ic"><svg class="hk-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15.48 12.89 1.51 8.53a.5.5 0 0 1-.81.47l-3.58-2.69a1 1 0 0 0-1.2 0l-3.59 2.69a.5.5 0 0 1-.8-.47l1.51-8.53"/><circle cx="12" cy="8" r="6"/></svg></div><h3>Levels &amp; badges</h3><p>Earn XP, climb from Medical Student to Attending, and see exactly what each badge needs.</p></div>
+      <div class="feature"><div class="ic"><svg class="hk-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2h4"/><path d="M12 14l3-3"/><circle cx="12" cy="14" r="8"/></svg></div><h3>Timed exams</h3><p>50-question exams at five difficulty levels, built from the cases and articles, with the correct answers at the end.</p></div>
+      <div class="feature"><div class="ic"><svg class="hk-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.27 21a2 2 0 0 0 3.46 0"/><path d="M3.26 15.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 13.96 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.41 5.96-2.74 7.33"/></svg></div><h3>Always up to date</h3><p>New cases arrive automatically with a notice of what was added, and the app tells you when a new version is ready.</p></div>
+    </div>
+  </div>
+</section>
+
 <section id="download" class="download">
   <div class="wrap">
     <div class="dl-art">
       <img src="assets/icon-512.png" alt="Hakeem app icon">
-      <img class="dl-char" src="assets/characters/salma-phone.webp" width="278" height="760" loading="lazy" alt="Nurse Salma holding a phone">
+      <img class="dl-char" src="assets/characters/hakeem-waving.webp" width="283" height="760" loading="lazy" alt="Dr. Hakeem waving">
     </div>
     <h2 style="font-size:32px;margin:18px 0 6px;font-weight:600">Get Hakeem for Android</h2>
     <p style="color:var(--muted);margin:0 0 24px">Download the APK directly from our server. iPhone version coming later.</p>
@@ -607,6 +639,22 @@
       <a class="btn btn-ghost" href="https://github.com/hakeemsim/hakeemsim.github.io/releases/latest/download/Hakeem.apk">⬇ GitHub mirror</a>
     </div>
     <p class="note">If Android asks, allow installing apps from this source. Updates keep your progress.</p>
+  </div>
+</section>
+
+<section id="help">
+  <div class="wrap">
+    <div class="section-title"><h2>Help &amp; questions</h2><p>Quick answers about installing and using Hakeem.</p></div>
+    <div class="faq">
+      <details class="dl-only"><summary>How do I install the app?</summary><p>Tap <b>Download APK</b> below. When Android asks, allow installing apps from your browser, then open the file. If the download does not start, use the GitHub mirror.</p></details>
+      <details><summary>Does it work without internet?</summary><p>Yes. Connect once so the app can download the cases and articles; after that you can practise offline. Connect again from time to time to receive new cases.</p></details>
+      <details><summary>How do I get new cases?</summary><p>New cases are added from our server regularly. The app shows a message listing how many were added in each specialty &mdash; no reinstall needed.</p></details>
+      <details><summary>How do updates work?</summary><p>When a new version is released the app shows an update notice at start-up. You can choose <b>Later</b> and we remind you the next day; each version becomes required 7 days after release. Updating keeps your progress.</p></details>
+      <details><summary>Can I turn the voice off?</summary><p>Yes. Before each case choose <b>Voice &amp; sounds</b>, <b>Sounds only</b> or <b>Mute</b>, and Arabic or English. Everything Dr. Hakeem says is also on screen.</p></details>
+      <details><summary>Will I lose my progress if I change phones?</summary><p>Progress is saved on your phone. Contact us before changing phones and we will help you move what you can.</p></details>
+      <details class="dl-only"><summary>The site or download does not open on my network</summary><p>Some networks block our site. Use the GitHub mirror link on this page, or try another network.</p></details>
+    </div>
+    <div class="help-cta"><a class="btn btn-ghost" href="https://wa.me/249910981837">💬 Ask us on WhatsApp</a></div>
   </div>
 </section>
 
@@ -784,7 +832,7 @@
       <h3>Thank you! 🎉</h3>
       <p>Your request <b id="done-id"></b> is <b>under review</b>. When we confirm the payment, you will receive an email at <b id="done-email"></b> with your access code.</p>
       <p>We review payments every day from 8 AM to 8 PM (Sudan time). Requests sent after 8 PM are answered the next morning.</p>
-      <p>Get ready to think like a clinician — Dr. Hakeem and Nurse Salma are waiting for you. 🩺</p>
+      <p>Get ready to think like a clinician — Dr. Hakeem is waiting for you. 🩺</p>
       <button class="btn btn-ghost" type="button" onclick="Sub.close()">Close</button>
     </div>
     <p class="trial-msg" id="sub-msg" aria-live="polite"></p>
@@ -916,7 +964,7 @@
     // "what's new" badge above the hero title
     (function () {
       var eb = document.querySelector('.hero .eyebrow'); if (!eb || document.querySelector('.hk-badge')) return;
-      var a = document.createElement('a'); a.className = 'hk-badge'; a.href = '#features';
+      var a = document.createElement('a'); a.className = 'hk-badge'; a.href = '#voice';
       a.innerHTML = '<b>NEW</b> Voice in cases · Arabic &amp; English';
       eb.parentNode.insertBefore(a, eb);
       var feat = document.querySelector('.features'); if (feat && !feat.closest('section').id) feat.closest('section').id = 'features';
@@ -986,6 +1034,29 @@
       drop.classList.toggle('has', !!x);
       document.getElementById('hk-drop-title').textContent = x ? 'Payment notice ready ✓' : 'Choose the payment notice';
       document.getElementById('hk-drop-name').textContent = x ? x.name + ' · ' + Math.max(1, Math.round(x.size / 1024)) + ' KB' : 'Screenshot or PDF · up to 5 MB';
+    });
+  })();
+</script>
+<script>
+  // Voice samples: one plays at a time; the button shows progress (owner, 2026-11-30)
+  (function () {
+    var PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',
+        PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
+    var audio = null, current = null;
+    function reset(b) { if (!b) return; b.classList.remove('playing'); b.querySelector('.pp').innerHTML = PLAY; b.querySelector('.bar i').style.width = '0'; }
+    document.querySelectorAll('.sample').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (current === b && audio) {
+          if (audio.paused) { audio.play(); b.querySelector('.pp').innerHTML = PAUSE; } else { audio.pause(); b.querySelector('.pp').innerHTML = PLAY; }
+          return;
+        }
+        if (audio) { audio.pause(); reset(current); }
+        var a = new Audio(b.getAttribute('data-src')); audio = a; current = b;
+        b.classList.add('playing'); b.querySelector('.pp').innerHTML = PAUSE;
+        a.addEventListener('timeupdate', function () { if (a.duration) b.querySelector('.bar i').style.width = (a.currentTime / a.duration * 100) + '%'; });
+        a.addEventListener('ended', function () { reset(b); if (audio === a) { current = null; audio = null; } });
+        a.play().catch(function () { reset(b); if (audio === a) { current = null; audio = null; } });
+      });
     });
   })();
 </script>
