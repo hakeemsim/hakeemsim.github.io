@@ -392,6 +392,18 @@
 
   .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
 
+  /* prices in SDG from the dollar rate; referral and promo codes (2026-12-01) */
+  .plan .price .was { font-size:18px; color:var(--muted); font-weight:500; margin-right:4px; }
+  .promo-box { max-width:520px; margin:22px auto 0; text-align:center; }
+  .promo-box label { display:block; font-weight:600; margin-bottom:8px; }
+  .promo-row { display:flex; gap:8px; justify-content:center; }
+  .promo-row input { flex:1; max-width:260px; min-width:0; padding:11px 14px; border-radius:12px; border:1px solid var(--line); background:var(--card);
+                     color:var(--ink); font:inherit; letter-spacing:.08em; text-transform:uppercase; }
+  .promo-msg { min-height:20px; margin:8px 0 0; font-size:14px; color:var(--muted); } .promo-msg.ok { color:#15803d; } .promo-msg.err { color:#b91c1c; }
+  .rate-note { max-width:720px; margin:18px auto 0; padding:14px 18px; border:1px solid var(--line); border-radius:16px; background:var(--card); font-size:14.5px; }
+  .rate-note p { margin:6px 0 0; color:var(--muted); } .rate-note .rate-when { font-size:13px; }
+  .sub-codechip { display:inline-block; margin:6px 0 0; padding:4px 10px; border-radius:999px; background:var(--tint); color:var(--pri); font-weight:700; font-size:13px; }
+
   /* modals keep their layout; terracotta details only */
   .trial-key { border-color:var(--pri); }
   .must { border-color:var(--pri); }
@@ -604,19 +616,31 @@
     <div class="plans">
       <div class="plan">
         <h3>1 month</h3>
-        <p class="price">50,000 <small>SDG</small></p>
-        <p class="per" data-usdt="m1"></p>
+        <p class="price"><s class="was" data-was="m1" hidden></s> <span data-sdg="m1">50,000</span> <small>SDG</small></p>
+        <p class="per">US$4.50, paid in Sudanese pounds<span data-usdt="m1"></span></p>
         <ul><li>All cases in 11 specialties</li><li>All articles and exam levels</li><li>Past exams</li><li>New cases without an app update</li></ul>
         <button class="btn btn-ghost" type="button" onclick="Sub.open('m1')">Subscribe</button>
       </div>
       <div class="plan best">
         <span class="tag">Save 20%</span>
         <h3>6 months</h3>
-        <p class="price">240,000 <small>SDG</small></p>
-        <p class="per">40,000 SDG a month instead of 50,000<span data-usdt="m6"></span></p>
+        <p class="price"><s class="was" data-was="m6" hidden></s> <span data-sdg="m6">240,000</span> <small>SDG</small></p>
+        <p class="per">US$21.60 · <span data-month6>40,000</span> SDG a month instead of <span data-sdg1>50,000</span><span data-usdt="m6"></span></p>
         <ul><li>Everything in the monthly plan</li><li>Six months for the price of 4.8</li><li>One payment, no renewals to remember</li><li>Priority support on WhatsApp</li></ul>
         <button class="btn btn-primary" type="button" onclick="Sub.open('m6')">Subscribe</button>
       </div>
+    </div>
+    <div class="promo-box">
+      <label for="promo-in">Have a referral or promo code?</label>
+      <div class="promo-row"><input id="promo-in" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" maxlength="24">
+        <button class="btn btn-ghost" type="button" onclick="Promo.apply()">Apply</button></div>
+      <p class="promo-msg" id="promo-msg" role="status"></p>
+    </div>
+    <div class="rate-note">
+      <b>💱 About the price</b>
+      <p>Hakeem is priced in US dollars (1 month = US$4.50, 6 months = US$21.60) and paid in Sudanese pounds at the current market rate.
+      When the dollar rate changes, the price in pounds changes too. The amount on your invoice stays fixed for that order.</p>
+      <p class="rate-when" id="rate-when"></p>
     </div>
     <p class="pay-note">Pay by bank transfer to Bank of Khartoum. Your access code arrives by email after we confirm the payment (daily, 8 AM – 8 PM Sudan time).</p>
   </div>
@@ -804,7 +828,9 @@
     <div class="trial-step on" id="sub-s1">
       <h3 id="sub-title">Subscribe — <span class="sub-plan"></span></h3>
       <p>Enter your email. We will send you a confirmation code, and your access code will be sent to this email.</p>
+      <p class="sub-price" id="sub-price"></p>
       <input id="sub-email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com">
+      <input id="sub-promo" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="Referral or promo code (optional)" style="margin-top:8px;text-transform:uppercase" onchange="Promo.apply(this.value, true)">
       <div id="sub-turnstile" class="cf-turnstile" data-sitekey="0x4AAAAAAGOwWkvZcNo7GlSi" data-theme="auto" data-size="flexible" style="margin:10px 0"></div>
       <button class="btn btn-primary" type="button" id="sub-send" onclick="Sub.start()">Send confirmation code</button>
       <p class="trial-fine">We use your email for this order and to send your access code. See our <a href="privacy.html#subscription">privacy policy</a>.</p>
@@ -821,6 +847,7 @@
       <div class="inv">
         <div class="inv-row"><span>Order</span><b id="inv-id"></b></div>
         <div class="inv-row"><span>Plan</span><b id="inv-plan"></b></div>
+        <div class="inv-row" id="inv-code-row" hidden><span>Code</span><b id="inv-code"></b></div>
         <div class="inv-row"><span>Amount</span><b id="inv-amount"></b></div>
         <div class="inv-row"><span>Email</span><b id="inv-email"></b></div>
       </div>
@@ -870,6 +897,7 @@
       var v = o.invoice;
       $('inv-id').textContent = v.id; $('inv-plan').textContent = v.plan;
       $('inv-amount').textContent = v.amount + (v.usdt ? ' or ' + v.usdt + ' USDT' : '');
+      $('inv-code-row').hidden = !v.code; $('inv-code').textContent = v.code ? v.code + ' (−' + v.discount + '%, was ' + v.base + ')' : '';
       $('inv-email').textContent = v.email; $('inv-bank').textContent = v.bank; $('inv-account').textContent = v.account;
       $('inv-holder').textContent = v.holder; $('inv-note').textContent = v.note; $('sub-file').value = '';
       step(3);
@@ -878,6 +906,7 @@
       step: step,
       open: function (p) {
         plan = p; document.querySelectorAll('.sub-plan').forEach(function (el) { el.textContent = NAMES[p]; });
+        $('sub-promo').value = Promo.code || ''; Promo.showModalPrice(p);
         $('sub-modal').classList.add('open');
         order = load();
         if (order && order.plan === p && order.invoice) { showInvoice(order); return; }
@@ -892,7 +921,8 @@
         try { token = (window.turnstile && turnstile.getResponse('#sub-turnstile')) || ''; } catch (e) { }
         if (window.turnstile && !token) { msg('Please complete the check above the button, then try again.', 'err'); return; }
         busy('sub-send', true, 'Sending…');
-        post('start', { email: email, plan: plan, turnstile: token }).then(function (r) {
+        var promo = ($('sub-promo').value || '').trim().toUpperCase();
+        post('start', { email: email, plan: plan, turnstile: token, code: promo }).then(function (r) {
           busy('sub-send', false, 'Send confirmation code');
           try { if (window.turnstile) turnstile.reset('#sub-turnstile'); } catch (e) { }
           if (!r.ok) { msg(r.message || 'Something went wrong. Please try again.', 'err'); return; }
@@ -931,9 +961,50 @@
       }
     };
   })();
-  // USDT prices, when the owner sets them (vars USDT_M1 / USDT_M6).
+  // Prices in SDG come from the owner's dollar rate; a referral or promo code shows the discounted price.
+  window.Promo = (function () {
+    var base = { m1: 50000, m6: 240000 }, final = null, fmt = function (n) { return Number(n).toLocaleString('en-US'); };
+    function paint() {
+      ['m1', 'm6'].forEach(function (id) {
+        var f = final ? final[id] : base[id];
+        document.querySelectorAll('[data-sdg="' + id + '"]').forEach(function (el) { el.textContent = fmt(f); });
+        document.querySelectorAll('[data-was="' + id + '"]').forEach(function (el) { el.hidden = !final; el.textContent = final ? fmt(base[id]) : ''; });
+      });
+      document.querySelectorAll('[data-month6]').forEach(function (el) { el.textContent = fmt(Math.round((final ? final.m6 : base.m6) / 6 / 100) * 100); });
+      document.querySelectorAll('[data-sdg1]').forEach(function (el) { el.textContent = fmt(final ? final.m1 : base.m1); });
+    }
+    function say(t, kind) { var m = document.getElementById('promo-msg'); if (m) { m.textContent = t || ''; m.className = 'promo-msg' + (kind ? ' ' + kind : ''); } }
+    return {
+      code: '',
+      setBase: function (plans) { plans.forEach(function (p) { base[p.id] = p.sdg; }); paint(); },
+      showModalPrice: function (p) {
+        Promo.modalPlan = p; var el = document.getElementById('sub-price'); if (!el) return;
+        var f = final ? final[p] : base[p];
+        el.innerHTML = 'Price today: <b>' + fmt(f) + ' SDG</b>' + (final ? ' <s>' + fmt(base[p]) + '</s> <span class="sub-codechip">' + Promo.code + '</span>' : '');
+      },
+      apply: function (raw, fromModal) {
+        var input = document.getElementById('promo-in');
+        var code = String(raw != null ? raw : (input && input.value) || '').trim().toUpperCase();
+        if (!code) { Promo.code = ''; final = null; paint(); say(''); return; }
+        say('Checking…');
+        hkApi('/api/sub/code?code=' + encodeURIComponent(code), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+          if (!d || !d.ok) { Promo.code = ''; final = null; paint(); say((d && d.message) || 'This code is not valid.', 'err'); if (fromModal) Promo.modalMsg((d && d.message) || 'This code is not valid.'); return; }
+          Promo.code = d.code; final = { m1: d.plans.m1.final, m6: d.plans.m6.final };
+          ['m1', 'm6'].forEach(function (id) { base[id] = d.plans[id].base; });
+          paint(); say('✓ Code ' + d.code + ': ' + d.discountPct + '% off', 'ok');
+          if (input) input.value = d.code;
+          var mp = document.getElementById('sub-promo'); if (mp) mp.value = d.code;
+          var open = document.getElementById('sub-modal'); if (open && open.classList.contains('open')) Promo.showModalPrice(Promo.modalPlan || 'm1');
+        }).catch(function () { say('No connection. Please try again.', 'err'); });
+      },
+      modalMsg: function (t) { var m = document.getElementById('sub-msg'); if (m) { m.textContent = t; m.className = 'trial-msg err'; } }
+    };
+  })();
+  (function () { var m = location.search.match(/[?&]code=([A-Za-z0-9-]{3,24})/); if (m) { var i = document.getElementById('promo-in'); if (i) i.value = m[1].toUpperCase(); Promo.apply(m[1]); } })();
   hkApi('/api/sub/plans', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
     if (d && d.ready) document.documentElement.classList.add('sub-on');
+    if (d && d.plans) { if (!Promo.code) Promo.setBase(d.plans); }
+    if (d && d.rateUpdated) { var w = document.getElementById('rate-when'); if (w) w.textContent = 'Prices last updated: ' + new Date(d.rateUpdated).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) + '.'; }
     (d && d.plans || []).forEach(function (p) {
       var el = document.querySelector('[data-usdt="' + p.id + '"]'); if (!el || !p.usdt) return;
       el.textContent = p.id === 'm1' ? 'or ' + p.usdt + ' USDT' : ' · or ' + p.usdt + ' USDT';
