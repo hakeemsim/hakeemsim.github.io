@@ -21,13 +21,20 @@
   html:not(.sub-on) #pricing, html:not(.sub-on) .buy-only { display:none; }
 </style>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Hakeem — Clinical Case Simulator</title>
+<title>Hakeem: Clinical Case Simulator for Medical Students (Android)</title>
 <link rel="canonical" href="https://hakeemsim.com/">
 <meta name="description" content="Hakeem is an interactive clinical case simulator for medical students and doctors: take the history, examine, stabilise, order tests, treat and make the diagnosis — then get scored.">
 <meta name="theme-color" content="#FAF7F4">
-<meta property="og:title" content="Hakeem — Clinical Case Simulator">
-<meta property="og:description" content="Over 300 interactive clinical cases across 11 specialties, with an article for every case. Practise real decisions, get instant feedback.">
-<meta property="og:image" content="https://hakeemsim.com/assets/icon-512.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Hakeem">
+<meta property="og:url" content="https://hakeemsim.com/">
+<meta property="og:title" content="Hakeem: Clinical Case Simulator for Medical Students (Android)">
+<meta property="og:description" content="Over 300 interactive clinical cases across 11 specialties, with an article for every case and Dr. Hakeem's voice. Practise real decisions, get instant feedback.">
+<meta property="og:image" content="https://hakeemsim.com/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hakeem: clinical case simulator for medical students">
+<meta name="twitter:card" content="summary_large_image">
 <script>
   (function () { var t = null; try { t = localStorage.getItem('hk_theme'); } catch (e) { }
     var light = t ? t === 'light' : true; // light is the default
@@ -383,6 +390,8 @@
   .faq-shot { display:block; width:min(260px,100%); height:auto; margin:12px auto; border-radius:18px; border:1px solid var(--line); box-shadow:0 8px 20px rgba(0,0,0,.12); }
   .faq-steps { margin:8px 0 10px; padding-left:22px; color:var(--muted); } .faq-steps li { margin:4px 0; }
 
+  .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+
   /* modals keep their layout; terracotta details only */
   .trial-key { border-color:var(--pri); }
   .must { border-color:var(--pri); }
@@ -458,6 +467,7 @@
   #sub-s4 h3 { color:var(--pri); }
 
 </style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://hakeemsim.com/#org", "name": "Hakeem", "url": "https://hakeemsim.com/", "logo": "https://hakeemsim.com/assets/icon-512.png", "sameAs": ["https://www.facebook.com/hakeem.sim", "https://github.com/hakeemsim", "https://doi.org/10.5281/zenodo.24301376"], "founder": {"@type": "Person", "name": "Hago Azhari Elsheikh", "sameAs": "https://orcid.org/0009-0005-8776-4656"}}, {"@type": "WebSite", "@id": "https://hakeemsim.com/#site", "name": "Hakeem", "url": "https://hakeemsim.com/", "inLanguage": "en", "publisher": {"@id": "https://hakeemsim.com/#org"}}, {"@type": "MobileApplication", "name": "Hakeem", "alternateName": "Hakeem: Clinical Cases", "operatingSystem": "Android 8.0 or newer", "applicationCategory": "EducationalApplication", "url": "https://hakeemsim.com/", "image": "https://hakeemsim.com/assets/og-image.jpg", "publisher": {"@id": "https://hakeemsim.com/#org"}, "description": "Interactive clinical case simulator for medical students and doctors: take the history, examine, stabilise, order tests, treat and make the diagnosis, then get scored. Over 300 cases across 11 specialties, with an article for every case.", "audience": {"@type": "EducationalAudience", "educationalRole": "student"}, "offers": [{"@type": "Offer", "name": "1 month", "price": "50000", "priceCurrency": "SDG"}, {"@type": "Offer", "name": "6 months", "price": "240000", "priceCurrency": "SDG"}]}]}</script>
 <script>
   // API on hakeemsim.com with a fallback to www.hakeemsim.com (same server); the address that answered is used first next time.
   window.hkApi = function (path, opts) {
@@ -508,7 +518,7 @@
   <div class="wrap">
     <div>
       <span class="eyebrow">For medical students &amp; doctors</span>
-      <h1 class="glow-text">HAKEEM</h1>
+      <h1 class="glow-text">HAKEEM<span class="sr-only"> — clinical case simulator for medical students</span></h1>
       <p class="sub">Clinical Case Simulator</p>
       <p class="lead">Manage real clinical cases from the first minute to the final diagnosis. Take the history, examine, stabilise, order tests and treat — then see exactly how well you did.</p>
       <div class="cta">
