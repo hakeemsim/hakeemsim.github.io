@@ -380,6 +380,9 @@
   @media (max-width: 860px) { .voice-grid { grid-template-columns:1fr; gap:18px; } .voice-art { min-height:0; } .voice-art img { height:260px; } }
   @media (max-width: 480px) { .samples { grid-template-columns:1fr; } }
 
+  .faq-shot { display:block; width:min(260px,100%); height:auto; margin:12px auto; border-radius:18px; border:1px solid var(--line); box-shadow:0 8px 20px rgba(0,0,0,.12); }
+  .faq-steps { margin:8px 0 10px; padding-left:22px; color:var(--muted); } .faq-steps li { margin:4px 0; }
+
   /* modals keep their layout; terracotta details only */
   .trial-key { border-color:var(--pri); }
   .must { border-color:var(--pri); }
@@ -650,7 +653,7 @@
       <details><summary>How do updates work?</summary><p>When a new version is released the app shows an update notice at start-up. You can choose <b>Later</b> and we remind you the next day; each version becomes required 7 days after release. Updating keeps your progress.</p></details>
       <details><summary>Can I turn the voice off?</summary><p>Yes. Before each case choose <b>Voice &amp; sounds</b>, <b>Sounds only</b> or <b>Mute</b>. Everything Dr. Hakeem says is also on screen.</p></details>
       <details><summary>Will I lose my progress if I change phones?</summary><p>Progress is saved on your phone. Contact us before changing phones and we will help you move what you can.</p></details>
-      <details class="dl-only"><summary>Google Play Protect says it hasn't seen this app</summary><p>That appears for any app installed from outside the Play Store, and for each new version until Google has scanned it. Tap <b>Scan app</b>; the scan takes a few seconds and the app then installs. Our APK is always signed with the same Hakeem key, so updates install over the old version and keep your progress.</p></details>
+      <details class="dl-only"><summary>Google Play Protect says it hasn't seen this app</summary><p>That appears for any app installed from outside the Play Store, and for each new version until Google has scanned it. It does not mean anything is wrong.</p><img class="faq-shot" src="assets/play-protect-scan.webp" width="540" height="883" loading="lazy" alt="Google Play Protect window: App scan recommended, with the Scan app button"><ol class="faq-steps"><li>Tap <b>Scan app</b>.</li><li>Wait a few seconds while Google checks the app.</li><li>When the scan finishes, tap <b>Install</b>.</li></ol><p>Our APK is always signed with the same Hakeem key, so updates install over the old version and keep your progress.</p></details>
       <details class="dl-only"><summary>The site or download does not open on my network</summary><p>Some networks block our site. Use the GitHub mirror link on this page, or try another network.</p></details>
     </div>
     <div class="help-cta"><a class="btn btn-ghost" href="https://wa.me/249910981837">💬 Ask us on WhatsApp</a></div>
