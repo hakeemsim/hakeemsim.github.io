@@ -481,24 +481,28 @@
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://hakeemsim.com/#org", "name": "Hakeem", "url": "https://hakeemsim.com/", "logo": "https://hakeemsim.com/assets/icon-512.png", "sameAs": ["https://www.facebook.com/hakeem.sim", "https://github.com/hakeemsim", "https://doi.org/10.5281/zenodo.24301376"], "founder": {"@type": "Person", "name": "Hago Azhari Elsheikh", "sameAs": "https://orcid.org/0009-0005-8776-4656"}}, {"@type": "WebSite", "@id": "https://hakeemsim.com/#site", "name": "Hakeem", "url": "https://hakeemsim.com/", "inLanguage": "en", "publisher": {"@id": "https://hakeemsim.com/#org"}}, {"@type": "MobileApplication", "name": "Hakeem", "alternateName": "Hakeem: Clinical Cases", "operatingSystem": "Android 8.0 or newer", "applicationCategory": "EducationalApplication", "url": "https://hakeemsim.com/", "image": "https://hakeemsim.com/assets/og-image.jpg", "publisher": {"@id": "https://hakeemsim.com/#org"}, "description": "Interactive clinical case simulator for medical students and doctors: take the history, examine, stabilise, order tests, treat and make the diagnosis, then get scored. Over 300 cases across 11 specialties, with an article for every case.", "audience": {"@type": "EducationalAudience", "educationalRole": "student"}, "offers": [{"@type": "Offer", "name": "1 month", "price": "50000", "priceCurrency": "SDG"}, {"@type": "Offer", "name": "6 months", "price": "240000", "priceCurrency": "SDG"}]}]}</script>
 <script>
-  // API on hakeemsim.com with a fallback to www.hakeemsim.com (same server); the address that answered is used first next time.
+  // The trial and subscription API lives on the website server, reachable under several addresses; some networks block
+  // some of them. Reads try all at once and keep the first that answers; sends start with that one.
   window.hkApi = function (path, opts) {
-    var bases = ['https://hakeemsim.com', 'https://www.hakeemsim.com'], first = 0;
-    try { first = Number(sessionStorage.getItem('hk_api') || 0) % bases.length; } catch (e) { }
-    var order = [bases[first], bases[1 - first]];
-    // reads (prices, trial status) give up on an address after 5 s; sends (email, code, receipt) are never repeated early
-    var read = !opts || !opts.method || opts.method === 'GET';
-    var go = function (i) {
+    var bases = ['https://hakeemsim.com', 'https://www.hakeemsim.com', 'https://content.hakeemsim.com',
+                 'https://medsim-content.hagoalomadah747.workers.dev'];
+    var saved = 0; try { saved = Number(sessionStorage.getItem('hk_api')) || 0; } catch (e) { }
+    if (!(saved >= 0 && saved < bases.length)) saved = 0;
+    var note = function (i) { try { sessionStorage.setItem('hk_api', String(i)); } catch (e) { } };
+    var one = function (i, ms) {
       var o = opts, timer = null;
-      if (read && i + 1 < order.length && window.AbortController) {
-        var ctl = new AbortController(); o = Object.assign({}, opts || {}, { signal: ctl.signal });
-        timer = setTimeout(function () { ctl.abort(); }, 5000);
-      }
-      return fetch(order[i] + path, o).then(function (r) {
-        if (timer) clearTimeout(timer);
-        try { sessionStorage.setItem('hk_api', String(bases.indexOf(order[i]))); } catch (e) { }
-        return r;
-      }, function (err) { if (timer) clearTimeout(timer); if (i + 1 < order.length) return go(i + 1); throw err; });
+      if (ms && window.AbortController) { var c = new AbortController(); o = Object.assign({}, opts || {}, { signal: c.signal }); timer = setTimeout(function () { c.abort(); }, ms); }
+      return fetch(bases[i] + path, o).then(function (r) { clearTimeout(timer); return r; }, function (e) { clearTimeout(timer); throw e; });
+    };
+    if (!opts || !opts.method || opts.method === 'GET') {
+      return new Promise(function (ok, no) {
+        var left = bases.length, done = false;
+        bases.forEach(function (b, i) { one(i, 15000).then(function (r) { if (!done) { done = true; note(i); ok(r); } }, function (e) { if (--left === 0 && !done) no(e); }); });
+      });
+    }
+    var go = function (k) {
+      var i = (saved + k) % bases.length;
+      return one(i, 0).then(function (r) { note(i); return r; }, function (e) { if (k + 1 < bases.length) return go(k + 1); throw e; });
     };
     return go(0);
   };
@@ -593,7 +597,7 @@
 
 <section id="specialties" style="padding-top:20px">
   <div class="wrap">
-    <div class="section-title"><h2>Cases across 11 specialties</h2><p>Based on published, open-access case reports. New cases are delivered from our server — no app update needed.</p></div>
+    <div class="section-title"><h2>Cases across 11 specialties</h2><p>Based on published, open-access case reports. More than 50 new cases every month, delivered from our server — no app update needed.</p></div>
     <div class="chips">
       <span class="chip">Emergency<small data-spec="emergency">46</small></span>
       <span class="chip">Cardiology<small data-spec="cardiology">32</small></span>
