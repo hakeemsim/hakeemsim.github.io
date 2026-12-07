@@ -993,9 +993,11 @@
         say('Checking…');
         hkApi('/api/sub/code?code=' + encodeURIComponent(code), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
           if (!d || !d.ok) { Promo.code = ''; final = null; paint(); say((d && d.message) || 'This code is not valid.', 'err'); if (fromModal) Promo.modalMsg((d && d.message) || 'This code is not valid.'); return; }
-          Promo.code = d.code; final = { m1: d.plans.m1.final, m6: d.plans.m6.final };
+          // a partner code outside a campaign gives no discount (owner, 2026-12-07): normal price, the sale still counts
+          Promo.code = d.code; final = d.discountPct > 0 ? { m1: d.plans.m1.final, m6: d.plans.m6.final } : null;
           ['m1', 'm6'].forEach(function (id) { base[id] = d.plans[id].base; });
-          paint(); say('✓ Code ' + d.code + ': ' + d.discountPct + '% off', 'ok');
+          var until = d.until ? ' until ' + new Date(d.until).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }) : '';
+          paint(); say(d.discountPct > 0 ? '✓ Code ' + d.code + ': ' + d.discountPct + '% off' + until : '✓ Code ' + d.code + ' applied', 'ok');
           if (input) input.value = d.code;
           var mp = document.getElementById('sub-promo'); if (mp) mp.value = d.code;
           var open = document.getElementById('sub-modal'); if (open && open.classList.contains('open')) Promo.showModalPrice(Promo.modalPlan || 'm1');
