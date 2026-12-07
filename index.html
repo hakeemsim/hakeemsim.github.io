@@ -442,6 +442,7 @@
   #sub-s3 .inv:first-of-type { background:linear-gradient(135deg, color-mix(in srgb, var(--pri) 9%, var(--card)), var(--card)); }
   .inv-row { padding:10px 0; border-bottom:1px solid var(--line); font-size:14px; }
   .inv-row:last-child { border-bottom:0; }
+  .inv-row[hidden] { display:none; }
   .inv-row > span { color:var(--muted); font-weight:500; }
   .inv-row b { font-weight:700; }
   #inv-id { font-family:ui-monospace,Consolas,monospace; background:var(--tint); color:var(--tint-ink); padding:2px 8px; border-radius:8px; font-size:13px; }
@@ -901,7 +902,7 @@
       var v = o.invoice;
       $('inv-id').textContent = v.id; $('inv-plan').textContent = v.plan;
       $('inv-amount').textContent = v.amount + (v.usdt ? ' or ' + v.usdt + ' USDT' : '');
-      $('inv-code-row').hidden = !v.code; $('inv-code').textContent = v.code ? v.code + ' (−' + v.discount + '%, was ' + v.base + ')' : '';
+      $('inv-code-row').hidden = !v.code; $('inv-code').textContent = v.code ? v.code + (v.discount > 0 ? ' (−' + v.discount + '%, was ' + v.base + ')' : '') : '';
       $('inv-email').textContent = v.email; $('inv-bank').textContent = v.bank; $('inv-account').textContent = v.account;
       $('inv-holder').textContent = v.holder; $('inv-note').textContent = v.note; $('sub-file').value = '';
       step(3);
