@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Install Hakeem on Android · Step by step</title>
+<link rel="canonical" href="https://hakeemsim.com/install">
+<meta name="description" content="How to install the Hakeem clinical case simulator on Android, why Android shows a warning for apps installed outside Google Play, and how to check the file is genuine.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Hakeem">
+<meta property="og:url" content="https://hakeemsim.com/install">
+<meta property="og:title" content="Install Hakeem on Android · Step by step">
+<meta property="og:description" content="Four steps, about two minutes. What each Android warning means and how to check the file.">
+<meta property="og:image" content="https://hakeemsim.com/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hakeem: clinical case simulator for medical students">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="stylesheet" href="assets/page.css">
+<style>
+  .lead { color:var(--muted); margin:0 0 18px; }
+  .dl { text-align:center; margin:22px 0 8px; }
+  .dl .btn { font-size:18px; padding:14px 26px; }
+  .dl .alt { display:block; margin-top:10px; font-size:14px; }
+  .facts { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:14px 0 4px; padding:0; list-style:none; }
+  .facts li { background:var(--card); border:1px solid var(--line); border-radius:999px; padding:4px 12px; font-size:13px; color:var(--muted); }
+  ol.steps { list-style:none; counter-reset:s; padding:0; margin:12px 0; }
+  ol.steps li { counter-increment:s; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 18px 14px 58px; margin:10px 0; position:relative; }
+  ol.steps li:before { content:counter(s); position:absolute; left:16px; top:14px; width:28px; height:28px; border-radius:50%; background:var(--ember); color:#fff; font-weight:700; text-align:center; line-height:28px; }
+  ol.steps b { display:block; margin-bottom:2px; }
+  ol.steps span { color:var(--muted); font-size:15px; }
+  .say { font-style:normal; background:rgba(226,88,36,.10); border-radius:6px; padding:1px 6px; color:var(--ink); }
+  code.hash { display:block; word-break:break-all; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:12.5px; margin:8px 0; }
+  .note { color:var(--muted); font-size:14px; }
+</style>
+</head>
+<body>
+<header><a class="brand" href="./"><img src="assets/icon-192.png" alt=""> HAKEEM</a></header>
+<main>
+<h1>Install Hakeem on Android</h1>
+<p class="lead">Four steps, about two minutes. Android shows a few warnings the first time because Hakeem is installed from this website and not from Google Play. Below, each warning is explained.</p>
+
+<div class="dl">
+  <a class="btn" href="https://github.com/hakeemsim/hakeemsim.github.io/releases/latest/download/Hakeem.apk">⬇ Download Hakeem (APK)</a>
+  <a class="alt" href="https://github.com/hakeemsim/hakeemsim.github.io/releases/latest/download/Hakeem.apk">Download not starting? Use the GitHub mirror</a>
+</div>
+<ul class="facts">
+  <li>Android 8.0 or newer</li>
+  <li>Download is under 1 MB</li>
+  <li>No account needed</li>
+  <li>Works offline after the first sync</li>
+</ul>
+
+<h2>Install in four steps</h2>
+<ol class="steps">
+  <li><b>Download the file</b>
+    <span>Tap <i class="say">Download Hakeem (APK)</i> in your phone's browser. If the browser says this type of file can harm your device, tap <i class="say">Download anyway</i> (the wording differs by phone).</span></li>
+  <li><b>Open it</b>
+    <span>Tap <i class="say">Open</i> when the download finishes, or find <i class="say">Hakeem.apk</i> in your Downloads folder and tap it.</span></li>
+  <li><b>Allow this source, once</b>
+    <span>If Android says your phone is not allowed to install unknown apps from this source, tap <i class="say">Settings</i>, switch on <i class="say">Allow from this source</i>, then press back and tap <i class="say">Install</i>.</span></li>
+  <li><b>Let Google scan it</b>
+    <span>If Google Play Protect asks to scan the app, tap <i class="say">Scan app</i> and let the Google scan finish, then <i class="say">Install</i> and <i class="say">Open</i>. Connect to the internet on the first launch so the app can download the cases.</span></li>
+</ol>
+
+<h2>Why does Android warn me?</h2>
+<details open><summary>"Unknown app" and "Install from this source"</summary>
+<p>Android shows these for any app that does not come from Google Play. They do not mean the file is harmful; they ask you to confirm you trust the source. You can switch the permission off again in the phone's settings after installing.</p></details>
+<details><summary>"Google Play Protect: scan app" (the Google scan)</summary>
+<p>Google Play Protect is Google's built-in scanner on your phone. It may ask to scan an app it has not seen often. Choose <b>Scan app</b> and let the Google scan finish. You can also run it yourself at any time: open the <b>Play Store</b>, tap your profile picture, then <b>Play Protect</b> and <b>Scan</b>. Hakeem has no accounts, ads or tracking; see the <a href="privacy.html">Privacy Policy</a>.</p></details>
+<details><summary>Why isn't it on Google Play yet?</summary>
+<p>A Google Play version is in preparation. Until it is public, the app is installed directly from this website, and the same file is also on GitHub. When the Play version is available we will say so here and in the app.</p></details>
+
+<h2>Check that the file is genuine</h2>
+<details><summary>Compare the file's fingerprint (optional)</summary>
+<p>For version 1.3.2 the SHA-256 fingerprint is:</p>
+<code class="hash">dd4dcd9281c66c8f0ba8ca9c1178e09e569d93d55417e66d47e95cdd4a5693fe</code>
+<p>Many phones show it in a file manager's details view, and apps such as a hash checker can compute it. Newer versions will list their own fingerprint on the release page on GitHub. Updates inside the app keep your progress.</p></details>
+
+<h2>Something went wrong?</h2>
+<details><summary>The download is slow or does not start</summary>
+<p>The file is small, so retry on a better connection, or use the GitHub mirror above. Some networks block one of the two addresses but not the other.</p></details>
+<details><summary>"App not installed" or "Parse error"</summary>
+<p>Delete the downloaded file and download it again; the file may have been cut off. If Hakeem is already installed, update it from the same download rather than uninstalling, so your progress stays on the phone. The app needs Android 8.0 or newer.</p></details>
+<details><summary>I can't find the setting to allow installs</summary>
+<p>On most phones it is under <b>Settings → Apps → Special access → Install unknown apps</b>, then pick your browser. Menu names vary by brand.</p></details>
+
+<p class="cta"><a class="btn" href="https://wa.me/249910981837">💬 Stuck? Ask us on WhatsApp</a></p>
+<p class="note" style="text-align:center">Hakeem is an educational simulator for medical students. It does not replace clinical judgement or supervision.</p>
+</main>
+<footer><a href="help.html">Help</a> · <a href="about.html">About</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></footer>
+</body>
+</html>
