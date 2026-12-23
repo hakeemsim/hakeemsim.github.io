@@ -552,6 +552,8 @@
   .plans-strip .ps-arrow { font-size:20px; line-height:1; }
   html[lang="ar"] .plans-strip .ps-arrow { transform:scaleX(-1); }
   .nav-plans { border-color:var(--pri); color:var(--pri) !important; font-weight:700; }
+  /* narrow phones: the logo alone, so Plans and Download both fit in the top bar */
+  @media (max-width: 520px) { nav .brand-name { display:none; } }
   @media (max-width: 560px) { .plans-strip { flex-direction:column; align-items:stretch; text-align:center; } .plans-strip .ps-go { justify-content:center; } }
   @media (prefers-reduced-motion: reduce) { .plans-strip { transition:none; } }
 </style>
