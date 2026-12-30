@@ -1182,9 +1182,17 @@
         if (!order) { step(1); return; }
         if (!f) { msg('Please choose the payment notice first (screenshot or PDF).', 'err'); return; }
         if (f.size > 5 * 1024 * 1024) { msg('The file is too large. The limit is 5 MB.', 'err'); return; }
-        var fd = new FormData(); fd.append('order', order.invoice.id); fd.append('token', order.token); fd.append('file', f);
         busy('sub-pay', true, 'Sending…');
-        hkApi('/api/sub/receipt', { method: 'POST', body: fd }).then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
+        // The notice goes as the raw file behind a short header line, not as a form: the Sudani bridge cannot pass
+        // forms on (owner report 2026-12-30, "لا يقبل"). A large photo is made smaller first, because the bridge
+        // takes up to 1 MB.
+        smaller(f).then(function (file) {
+          var head = 'HKR1\n' + JSON.stringify({ order: order.invoice.id, token: order.token }) + '\n';
+          return hkApi('/api/sub/receipt', { method: 'POST', headers: { 'content-type': 'application/octet-stream' }, body: new Blob([head, file]) });
+        }).then(function (r) {
+          if (r.status === 413) return { ok: false, message: 'The file is too large for this network. Please send a screenshot of the notice instead.' };
+          return r.json().catch(function () { return { ok: false }; });
+        })
           .catch(function () { return { ok: false, message: 'No connection. Please try again.' }; })
           .then(function (r) {
             busy('sub-pay', false, 'Subscribe');
@@ -1199,6 +1207,22 @@
       }
     };
   })();
+  // A photo over 900 KB is redrawn as a JPEG (longest side up to 1800 px) so it passes the Sudani bridge's 1 MB limit.
+  // A PDF or a small photo is sent as it is.
+  function smaller(f) {
+    if (!/^image\/(jpeg|png|webp)$/.test(f.type) || f.size <= 900 * 1024 || !window.createImageBitmap) return Promise.resolve(f);
+    return createImageBitmap(f).then(function (bm) {
+      var k = Math.min(1, 1800 / Math.max(bm.width, bm.height)), c = document.createElement('canvas');
+      c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k); c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height);
+      var q = [0.85, 0.75, 0.65, 0.55];
+      var next = function (i) {
+        return new Promise(function (ok) { c.toBlob(ok, 'image/jpeg', q[i]); }).then(function (b) {
+          if (!b) return f; if (b.size <= 900 * 1024 || i === q.length - 1) return b; return next(i + 1);
+        });
+      };
+      return next(0);
+    }).catch(function () { return f; });
+  }
   // Prices in SDG come from the owner's dollar rate; a referral or promo code shows the discounted price.
   window.Promo = (function () {
     var base = { m1: 50000, m6: 240000 }, final = null, fmt = function (n) { return Number(n).toLocaleString('en-US'); };
