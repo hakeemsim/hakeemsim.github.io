@@ -567,14 +567,16 @@
   // some of them. Reads try all at once and keep the first that answers; sends start with that one.
   window.hkApi = function (path, opts) {
     var bases = ['https://hakeemsim.com', 'https://www.hakeemsim.com', 'https://content.hakeemsim.com',
-                 'https://medsim-content.hagoalomadah747.workers.dev'];
+                 'https://medsim-content.hagoalomadah747.workers.dev',
+                 // Sudani bridge, for networks in Sudan that cannot reach Cloudflare (owner, 2026-12-30)
+                 function (p) { return 'https://sd.hakeemsim.com/bridge.php?p=' + encodeURIComponent(p); }];
     var saved = 0; try { saved = Number(sessionStorage.getItem('hk_api')) || 0; } catch (e) { }
     if (!(saved >= 0 && saved < bases.length)) saved = 0;
     var note = function (i) { try { sessionStorage.setItem('hk_api', String(i)); } catch (e) { } };
     var one = function (i, ms) {
       var o = opts, timer = null;
       if (ms && window.AbortController) { var c = new AbortController(); o = Object.assign({}, opts || {}, { signal: c.signal }); timer = setTimeout(function () { c.abort(); }, ms); }
-      return fetch(bases[i] + path, o).then(function (r) { clearTimeout(timer); return r; }, function (e) { clearTimeout(timer); throw e; });
+      return fetch(typeof bases[i] === 'function' ? bases[i](path) : bases[i] + path, o).then(function (r) { clearTimeout(timer); return r; }, function (e) { clearTimeout(timer); throw e; });
     };
     if (!opts || !opts.method || opts.method === 'GET') {
       return new Promise(function (ok, no) {
@@ -1125,18 +1127,27 @@
     };
   })();
   (function () { var m = location.search.match(/[?&]code=([A-Za-z0-9-]{3,24})/); if (m) { var i = document.getElementById('promo-in'); if (i) i.value = m[1].toUpperCase(); Promo.apply(m[1]); } })();
+  // no server answered (owner, 2026-12-30): the Plans section still shows, with the prices written on this page
+  var plansSeen = false;
+  var plansAnyway = function () {
+    if (plansSeen || document.documentElement.classList.contains('in-app')) return; plansSeen = true;
+    document.documentElement.classList.add('sub-on');
+    if (location.hash === '#pricing') { var pr = document.getElementById('pricing'); if (pr) setTimeout(function () { pr.scrollIntoView({ block: 'start' }); }, 50); }
+  };
+  setTimeout(plansAnyway, 20000);
   hkApi('/api/sub/plans', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
     if (d && d.ready) {
       document.documentElement.classList.add('sub-on');
       if (location.hash === '#pricing') { var pr = document.getElementById('pricing'); if (pr) setTimeout(function () { pr.scrollIntoView({ block: 'start' }); }, 50); }
     }
+    plansSeen = true;
     if (d && d.plans) { if (!Promo.code) Promo.setBase(d.plans); }
     if (d && d.rateUpdated) { var w = document.getElementById('rate-when'); if (w) w.textContent = 'Prices last updated: ' + new Date(d.rateUpdated).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) + '.'; }
     (d && d.plans || []).forEach(function (p) {
       var el = document.querySelector('[data-usdt="' + p.id + '"]'); if (!el || !p.usdt) return;
       el.textContent = p.id === 'm1' ? 'or ' + p.usdt + ' USDT' : ' · or ' + p.usdt + ' USDT';
     });
-  }).catch(function () { });
+  }).catch(function () { plansAnyway(); });
   document.addEventListener('keydown', function (e) {
     if (!document.getElementById('sub-modal').classList.contains('open')) return;
     if (e.key === 'Escape') Sub.close();
