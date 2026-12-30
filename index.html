@@ -515,6 +515,29 @@
   .facts b { color:var(--ink); }
   .shots { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; max-width:760px; margin:0 auto; }
   .shots figure { margin:0; } .shots figcaption { text-align:center; margin-top:10px; font-weight:600; font-size:15px; }
+  /* Learning path and past exams (owner, 2026-12-30: "الموقع ما ذاكر الباث ليرنينج ... الباث اكزام برضه") */
+  .split { display:grid; grid-template-columns:minmax(220px,300px) 1fr; gap:36px; align-items:center; max-width:900px; margin:0 auto; }
+  .split.flip { grid-template-columns:1fr minmax(220px,300px); }
+  .split.flip .split-shot { order:2; }
+  .split-k { display:inline-block; margin:0 0 8px; padding:4px 12px; border-radius:999px; font-size:12.5px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#fff; background:linear-gradient(135deg,var(--pri),var(--pri-d)); }
+  html[lang="ar"] .split-k { letter-spacing:0; }
+  .split h2 { margin:0 0 10px; font-weight:700; font-size:clamp(26px,4vw,34px); line-height:1.2; }
+  .split .split-lead { color:var(--lead); font-size:16.5px; margin:0 0 14px; }
+  .split ul { list-style:none; padding:0; margin:0; display:grid; gap:10px; }
+  .split li { padding-inline-start:26px; position:relative; color:var(--lead); line-height:1.55; }
+  .split li::before { content:""; position:absolute; inset-inline-start:2px; top:.55em; width:10px; height:10px; border-radius:50%; background:var(--pri); }
+  .split li b { color:var(--ink); }
+  .stages { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin:0 0 16px; }
+  .stage { border:1px solid var(--line); border-radius:14px; padding:10px 12px; background:var(--card); }
+  .stage b { display:block; color:var(--ink); font-size:15px; }
+  .stage span { color:var(--muted); font-size:13.5px; }
+  .stage.soon { opacity:.7; }
+  .split-note { color:var(--muted); font-size:13.5px; margin:14px 0 0; }
+  @media (max-width: 760px) {
+    .split, .split.flip { grid-template-columns:1fr; gap:22px; }
+    .split.flip .split-shot { order:0; }
+    .split-shot { max-width:260px; margin:0 auto; }
+  }
   .how { max-width:640px; margin:34px auto 0; padding-inline-start:22px; line-height:1.9; font-size:16px; color:var(--lead); }
   .voice-simple { display:grid; grid-template-columns:auto 1fr; gap:26px; align-items:center; max-width:820px; }
   .voice-simple img { height:240px; width:auto; }
@@ -625,7 +648,7 @@
       <p class="note dl-only"><span class="t-en">Android 8.0 or newer. Works offline. Download not starting? Use the</span><span class="t-ar">أندرويد 8 أو أحدث، ويشتغل بدون إنترنت. التحميل ما بدأ؟ استعمل</span> <a href="https://github.com/hakeemsim/hakeemsim.github.io/releases/latest/download/Hakeem.apk" style="color:var(--ember);font-weight:600"><span class="t-en">GitHub mirror</span><span class="t-ar">رابط GitHub البديل</span></a></p>
     </div>
     <div class="hero-shot">
-      <img class="shot-img" src="assets/shots/hero-patient.webp" width="540" height="1088" alt="Hakeem app: an open case showing the patient's complaint and vital signs">
+      <img class="shot-img" src="assets/shots/hero-patient.webp?v=145" width="540" height="1088" alt="Hakeem app: an open case showing the patient's complaint and vital signs">
       <img class="hero-char-sm" src="assets/characters/hakeem-waving.webp" width="283" height="760" alt="Dr. Hakeem">
     </div>
   </div>
@@ -645,13 +668,58 @@
   </a>
 </div>
 
+<section id="learning">
+  <div class="wrap split">
+    <div class="split-shot"><img class="shot-img" src="assets/shots/learning.webp" width="540" height="1088" loading="lazy" alt="Hakeem app: the Learning path with the placement test and the first unit"></div>
+    <div>
+      <span class="split-k"><span class="t-en">Learning path</span><span class="t-ar">مسار التعلم</span></span>
+      <h2><span class="t-en">A study path that follows your stage</span><span class="t-ar">مسار مذاكرة على حسب مرحلتك</span></h2>
+      <p class="split-lead"><span class="t-en">Start with a short placement test. Hakeem finds where you are in six skills, then teaches you one disease at a time, each with a full case.</span><span class="t-ar">ابدأ باختبار تحديد مستوى قصير. حكيم بيعرف وين إنت في ست مهارات، وبعدها بيدرّسك مرض مرض، وكل مرض بحالة كاملة.</span></p>
+      <div class="stages">
+        <div class="stage"><b><span class="t-en">Medical student</span><span class="t-ar">طالب طب</span></b><span><span class="t-en">Years 1 to 6</span><span class="t-ar">من سنة أولى لسنة سادسة</span></span></div>
+        <div class="stage"><b><span class="t-en">Intern</span><span class="t-ar">امتياز</span></b><span><span class="t-en">After graduation, before the internship exam</span><span class="t-ar">بعد التخرج وقبل امتحان الامتياز</span></span></div>
+        <div class="stage"><b><span class="t-en">Resident</span><span class="t-ar">نائب أخصائي</span></b><span><span class="t-en">Registrar exam in your specialty</span><span class="t-ar">امتحان النيابة في تخصصك</span></span></div>
+        <div class="stage"><b><span class="t-en">Fellow</span><span class="t-ar">أخصائي</span></b><span><span class="t-en">Specialist exam in your specialty</span><span class="t-ar">امتحان الأخصائي في تخصصك</span></span></div>
+      </div>
+      <ul>
+        <li><span class="t-en">Each unit is a short lesson, quick questions, the full case and spaced reviews.</span><span class="t-ar">كل وحدة فيها درس قصير، وأسئلة سريعة، والحالة كاملة، ومراجعات على فترات.</span></li>
+        <li><span class="t-en">The next level opens when you pass every disease, every skill is at 70% and you score 70% or more in the level exam.</span><span class="t-ar">المستوى الجاي بيفتح لمن تنجح في كل الأمراض، وكل مهارة توصل 70%، وتجيب 70% أو أكتر في امتحان المستوى.</span></li>
+        <li><span class="t-en">Your progress carries over from one stage to the next.</span><span class="t-ar">تقدمك بيمشي معاك من مرحلة للتانية.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="past-exams">
+  <div class="wrap split flip">
+    <div class="split-shot"><img class="shot-img" src="assets/shots/past-exams.webp" width="540" height="1088" loading="lazy" alt="Hakeem app: past exams by stage"></div>
+    <div>
+      <span class="split-k"><span class="t-en">Past exams</span><span class="t-ar">الامتحانات السابقة</span></span>
+      <h2><span class="t-en">Sudan Medical Council past exams. Hakeem finds your weak points.</span><span class="t-ar">امتحانات المجلس الطبي السوداني السابقة، وحكيم بيلقى نقاط ضعفك.</span></h2>
+      <p class="split-lead"><span class="t-en">Recalled questions from past exams, in their original wording, with confirmed answers only and an explanation of the right answer.</span><span class="t-ar">أسئلة الامتحانات السابقة بصيغتها الأصلية، بالإجابات المؤكدة بس، ومع شرح للإجابة الصحيحة.</span></p>
+      <div class="stages">
+        <div class="stage"><b><span class="t-en">Internship exam</span><span class="t-ar">امتحان الامتياز</span></b><span><span class="t-en">2024, 2025 and 2026</span><span class="t-ar">2024 و2025 و2026</span></span></div>
+        <div class="stage soon"><b><span class="t-en">Local 1 (registrar)</span><span class="t-ar">لوكال 1 (النيابة)</span></b><span><span class="t-en">Coming soon</span><span class="t-ar">قريبًا</span></span></div>
+        <div class="stage soon"><b><span class="t-en">Local 2 (specialist)</span><span class="t-ar">لوكال 2 (الأخصائي)</span></b><span><span class="t-en">Coming soon</span><span class="t-ar">قريبًا</span></span></div>
+      </div>
+      <ul>
+        <li><b><span class="t-en">Missed questions come back</span><span class="t-ar">السؤال الغلطت فيهو بيرجع</span></b> <span class="t-en">in the same words, until you answer them right.</span><span class="t-ar">بنفس الصيغة، لحدي ما تجاوبو صاح.</span></li>
+        <li><b><span class="t-en">Right answers are checked again</span><span class="t-ar">الإجابة الصاح بتتراجع تاني</span></b> <span class="t-en">after a few days, then after longer gaps.</span><span class="t-ar">بعد كم يوم، وبعدها على فترات أطول.</span></li>
+        <li><b><span class="t-en">Timed mock exams</span><span class="t-ar">امتحانات تجريبية بزمن</span></b> <span class="t-en">timed like the real one show where you stand.</span><span class="t-ar">بنفس زمن الامتحان الحقيقي، عشان تعرف مستواك.</span></li>
+        <li><b><span class="t-en">Tells you what to review</span><span class="t-ar">بيوريك تراجع شنو</span></b> <span class="t-en">and sends you to the Learning path, where each disease is taught with a case.</span><span class="t-ar">وبيوديك لمسار التعلم، وهناك كل مرض بيتدرّس بحالة.</span></li>
+      </ul>
+      <p class="split-note"><span class="t-en">Recalled questions, not official papers.</span><span class="t-ar">أسئلة متذكّرة من الامتحانات، وليست أوراقًا رسمية.</span></p>
+    </div>
+  </div>
+</section>
+
 <section id="inside">
   <div class="wrap">
     <div class="section-title"><h2><span class="t-en">What a case looks like</span><span class="t-ar">شكل الحالة من جوّه</span></h2></div>
     <div class="shots">
-      <figure><img class="shot-img" src="assets/shots/cases.webp" width="540" height="1088" loading="lazy" alt="Hakeem app: the case list"><figcaption><span class="t-en">Pick a case by specialty and level</span><span class="t-ar">اختار الحالة حسب التخصص والمستوى</span></figcaption></figure>
-      <figure><img class="shot-img" src="assets/shots/exam.webp" width="540" height="1088" loading="lazy" alt="Hakeem app: physical examination"><figcaption><span class="t-en">Examine the patient</span><span class="t-ar">افحص المريض</span></figcaption></figure>
-      <figure><img class="shot-img" src="assets/shots/tests.webp" width="540" height="1088" loading="lazy" alt="Hakeem app: ordering tests"><figcaption><span class="t-en">Order only the tests you need</span><span class="t-ar">اطلب الفحوصات اللي محتاجها بس</span></figcaption></figure>
+      <figure><img class="shot-img" src="assets/shots/cases.webp?v=145" width="540" height="1088" loading="lazy" alt="Hakeem app: the case list"><figcaption><span class="t-en">Pick a case by specialty and level</span><span class="t-ar">اختار الحالة حسب التخصص والمستوى</span></figcaption></figure>
+      <figure><img class="shot-img" src="assets/shots/exam.webp?v=145" width="540" height="1088" loading="lazy" alt="Hakeem app: physical examination"><figcaption><span class="t-en">Examine the patient</span><span class="t-ar">افحص المريض</span></figcaption></figure>
+      <figure><img class="shot-img" src="assets/shots/tests.webp?v=145" width="540" height="1088" loading="lazy" alt="Hakeem app: ordering tests"><figcaption><span class="t-en">Order only the tests you need</span><span class="t-ar">اطلب الفحوصات اللي محتاجها بس</span></figcaption></figure>
     </div>
     <ol class="how">
       <li><span class="t-en">Read the presentation, take the history and examine the patient.</span><span class="t-ar">اقرأ شكوى المريض، وخذ التاريخ المرضي، وافحصه.</span></li>
@@ -701,7 +769,7 @@
     <div class="features four">
       <div class="feature"><h3><span class="t-en">Clear scoring</span><span class="t-ar">تقييم واضح</span></h3><p><span class="t-en">Points for the right actions, penalties for harmful or wasted ones, and a full breakdown at the end.</span><span class="t-ar">نقاط على القرارات الصحيحة، وخصم على الضار أو غير المفيد، وتفصيل كامل في الآخر.</span></p></div>
       <div class="feature"><h3><span class="t-en">An article for every case</span><span class="t-ar">مقالة لكل حالة</span></h3><p><span class="t-en">Revise the topic after each diagnosis, with images from the original report.</span><span class="t-ar">راجع الموضوع بعد كل تشخيص، مع صور التقرير الأصلي من تخطيط وأشعة.</span></p></div>
-      <div class="feature"><h3><span class="t-en">Timed exams</span><span class="t-ar">امتحانات بزمن</span></h3><p><span class="t-en">50 questions at five levels, built from the cases, with the answers at the end.</span><span class="t-ar">50 سؤال في خمسة مستويات، مبنية على الحالات، والإجابات في الآخر.</span></p></div>
+      <div class="feature"><h3><span class="t-en">Timed exams</span><span class="t-ar">امتحانات بزمن</span></h3><p><span class="t-en">50 questions for each stage, from university student to Local 2, built from the cases, with the answers at the end.</span><span class="t-ar">50 سؤال لكل مرحلة، من طالب الجامعة لحدي لوكال 2، مبنية على الحالات، والإجابات في الآخر.</span></p></div>
       <div class="feature"><h3><span class="t-en">Works offline</span><span class="t-ar">بدون إنترنت</span></h3><p><span class="t-en">Cases are saved on your phone after the first download.</span><span class="t-ar">الحالات بتتحفظ في تلفونك بعد أول تحميل.</span></p></div>
     </div>
   </div>
