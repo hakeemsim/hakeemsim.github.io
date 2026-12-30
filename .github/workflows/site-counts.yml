@@ -41,11 +41,10 @@ jobs:
           git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
           git commit -qm "Case numbers for link previews: $(python3 -c "import json;d=json.load(open('counts.json'));print(d['cases'],'cases,',d['specialties'],'specialties')")"
           git push -q origin HEAD:main
-      - if: github.ref != 'refs/heads/main'
-        uses: actions/upload-artifact@v4
-        with:
-          name: site-counts
-          path: |
-            index.html
-            assets/og-share.jpg
-          retention-days: 7
+      - name: Keep the drawing on a preview branch (claude/* only, not merged anywhere)
+        if: github.ref != 'refs/heads/main'
+        run: |
+          mkdir -p /tmp/p && cp index.html assets/og-share.jpg counts.json /tmp/p/ && cd /tmp/p
+          git init -q -b main . && git config user.name "preview-bot" && git config user.email "preview-bot@users.noreply.github.com"
+          git add . && git commit -qm "Site counts preview for ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/preview/site-counts
