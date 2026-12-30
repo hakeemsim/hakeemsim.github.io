@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hakeem challenge</title>
+<script>(function () { var h = document.documentElement, l = null; try { l = localStorage.getItem('hk_lang'); } catch (e) { } if (!l) l = /^ar\b/i.test((navigator.languages && navigator.languages[0]) || navigator.language || '') ? 'ar' : 'en'; h.lang = l; h.dir = l === 'ar' ? 'rtl' : 'ltr'; if (l === 'ar') document.title = 'تحدّي حكيم'; })();</script>
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/favicon.png">
+<!-- A friend's challenge link opens here on hakeemsim.github.io, which works on every network in Sudan (owner, 2026-12-30).
+     The app sends links as c.html#CODE; "Open in Hakeem" opens the case in the app, which checks the code with the server. -->
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#14110f;color:#f5efe9;font-family:"Readex Pro",system-ui,-apple-system,Roboto,sans-serif}
+.c{max-width:420px;padding:28px}.b{display:flex;align-items:center;gap:10px;letter-spacing:.3em;font-weight:800;color:#f3a083;font-size:14px}.b img{width:34px;height:34px;border-radius:9px}
+h1{font-size:26px;margin:18px 0 8px;line-height:1.25}p{color:#cfc5bd;line-height:1.6}
+.btn{display:block;text-align:center;margin-top:22px;padding:15px;border-radius:14px;background:#e86a50;color:#fff;font-weight:700;text-decoration:none}
+.dl{display:block;text-align:center;margin-top:12px;padding:14px;border-radius:14px;border:1px solid #4a3a33;color:#f3a083;font-weight:600;text-decoration:none}
+.lang{display:block;margin:22px auto 0;background:none;border:0;color:#a59a92;font:inherit;text-decoration:underline;cursor:pointer}
+html[lang="ar"] .t-en,html[lang="en"] .t-ar{display:none}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body><div class="c">
+  <div class="b"><img src="assets/icon-192.png" alt="" width="34" height="34"><span>HAKEEM</span></div>
+  <div id="ok">
+    <h1><span class="t-en">A friend challenged you to a case</span><span class="t-ar">صاحبك اتحدّاك في حالة</span></h1>
+    <p><span class="t-en">Open it in the Hakeem app and see how you do. The link opens this case once.</span><span class="t-ar">افتحها في تطبيق حكيم وشوف حتعمل شنو. الرابط بيفتح الحالة دي مرة واحدة.</span></p>
+    <a class="btn" id="open" href="install.html"><span class="t-en">Open in Hakeem</span><span class="t-ar">افتح في حكيم</span></a>
+  </div>
+  <div id="bad" hidden>
+    <h1><span class="t-en">This challenge link is not complete</span><span class="t-ar">رابط التحدي دا ناقص</span></h1>
+    <p><span class="t-en">Ask your friend to send the link again, or try Hakeem yourself.</span><span class="t-ar">اطلب من صاحبك يرسل الرابط تاني، أو جرّب حكيم براك.</span></p>
+  </div>
+  <a class="dl" href="install.html"><span class="t-en">Download Hakeem</span><span class="t-ar">حمّل حكيم</span></a>
+  <button class="lang" id="lang" type="button"><span class="t-en">العربية</span><span class="t-ar">English</span></button>
+</div>
+<script>
+(function () {
+  var code = (location.hash.slice(1) || new URLSearchParams(location.search).get('c') || '').trim().toUpperCase();
+  if (!/^[A-Z0-9]{4,16}$/.test(code)) { document.getElementById('ok').hidden = true; document.getElementById('bad').hidden = false; }
+  else {
+    var fallback = encodeURIComponent('https://hakeemsim.github.io/install.html');
+    document.getElementById('open').href = 'intent://challenge/' + code + '#Intent;scheme=hakeem;package=com.hakeemsim.app;S.browser_fallback_url=' + fallback + ';end';
+  }
+  document.getElementById('lang').onclick = function () {
+    var h = document.documentElement, l = h.lang === 'ar' ? 'en' : 'ar'; h.lang = l; h.dir = l === 'ar' ? 'rtl' : 'ltr';
+    try { localStorage.setItem('hk_lang', l); } catch (e) { }
+  };
+})();
+</script>
+</body></html>
