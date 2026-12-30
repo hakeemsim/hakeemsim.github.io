@@ -13,7 +13,7 @@
 </script>
 
 <script>
-  // Opened from the Hakeem app (kept for this visit): no APK downloads on the page.
+  // Opened from the Hakeem app (kept for this visit). ?app=1 hides APK downloads; ?app=2 keeps them (owner, 2026-12-30).
   // ?app=1 = Google Play build: no prices or purchase either (Google Play policy).
   // ?app=2 = direct-download build: plans and subscription stay (owner, 2026-11-30).
   (function () {
@@ -23,8 +23,9 @@
   })();
 </script>
 <style>
-  .in-app #download, .in-app a[href^="/download"], .in-app a[href$=".apk"], .in-app a[href="#download"], .in-app a[href^="install"], .in-app .dl-only,
-  .in-app-direct #download, .in-app-direct a[href^="/download"], .in-app-direct a[href$=".apk"], .in-app-direct a[href="#download"], .in-app-direct a[href^="install"], .in-app-direct .dl-only { display:none !important; }
+  /* Downloads stay visible when the page is opened from the direct-download app (?app=2, owner 2026-12-30: "كلمة
+     داونلود ما ظاهرة في اي مكان"); only the Google Play build (?app=1) hides them. */
+  .in-app #download, .in-app a[href^="/download"], .in-app a[href$=".apk"], .in-app a[href="#download"], .in-app a[href^="install"], .in-app .dl-only { display:none !important; }
   /* No prices or purchase flow inside the app (Google Play payments policy). */
   .in-app #pricing, .in-app .buy-only, .in-app #sub-modal { display:none !important; }
   /* Shown only when the server says subscriptions are configured (/api/sub/plans ready). */
@@ -256,6 +257,15 @@
   .trial-modal { height:100vh; height:100dvh; padding:max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); }
   .trial-box { max-height:calc(100vh - 32px); max-height:calc(100dvh - 32px); overflow:auto; overscroll-behavior:contain; }
   #sub-modal .trial-box { max-height:calc(100dvh - 32px); }
+  /* Hero: a big card with the live case count above the app's Home screen (owner, 2026-12-30). */
+  .hero-side { display:flex; flex-direction:column; align-items:center; gap:14px; justify-self:center; }
+  .count-card { width:min(340px,86vw); text-align:center; background:linear-gradient(135deg, var(--pri), color-mix(in srgb, var(--pri) 70%, #000)); color:#fff; border-radius:22px; padding:18px 16px 16px; box-shadow:0 18px 40px color-mix(in srgb, var(--pri) 35%, transparent); }
+  .count-card .count-big { display:block; font-family:"Readex Pro", system-ui, sans-serif; font-size:54px; line-height:1; font-weight:700; letter-spacing:-.02em; }
+  .count-card .count-line { display:block; font-size:19px; font-weight:600; margin-top:6px; }
+  .count-card small { display:block; font-size:13px; opacity:.85; margin-top:6px; }
+  /* The sticky bar: page text no longer shows in the gap above it, and a section opened from a link starts below it. */
+  nav { background:linear-gradient(var(--bg) 72%, transparent); }
+  section[id], header[id], [id="download"], [id="pricing"] { scroll-margin-top:84px; }
   /* The trial and subscribe windows are in English only for now: they keep left-to-right text on the Arabic page. */
   .trial-modal .trial-box { direction:ltr; text-align:left; }
   .trial-modal .trial-box [lang="ar"] { direction:rtl; }
@@ -658,17 +668,24 @@
       <div class="trial-bar"><button class="btn btn-ghost" type="button" onclick="Trial.open()"><span class="t-en">Get a free access code</span><span class="t-ar">احصل على كود تجربة مجاني</span></button></div>
       <p class="note dl-only"><span class="t-en">Android 8.0 or newer. Works offline. The download page explains each step.</span><span class="t-ar">أندرويد 8 أو أحدث، ويشتغل بدون إنترنت. صفحة التحميل بتشرح كل خطوة.</span></p>
     </div>
+    <div class="hero-side">
+      <div class="count-card">
+        <b class="count-big" data-count="cases">1,089</b>
+        <span class="count-line"><span class="t-en">cases in <b data-count="specialties">11</b> specialties</span><span class="t-ar">حالة في <b data-count="specialties">11</b> تخصص</span></span>
+        <small><span class="t-en">New cases reach the app by themselves.</span><span class="t-ar">الحالات الجديدة بتوصل التطبيق براها.</span></small>
+      </div>
     <div class="hero-shot">
-      <img class="shot-img" src="assets/shots/hero-patient.webp?v=145" width="540" height="1088" alt="Hakeem app: an open case showing the patient's complaint and vital signs">
+      <img class="shot-img" src="assets/shots/home.webp?v=147" width="540" height="1088" alt="Hakeem app: the Home screen with the number of cases, your level and today's case">
       <img class="hero-char-sm" src="assets/characters/hakeem-waving.webp" width="283" height="760" alt="Dr. Hakeem">
+    </div>
     </div>
   </div>
 </header>
 
 <div class="wrap">
   <p class="facts">
-    <span class="t-en"><b data-count="cases">456</b> cases and <b data-count="articles">456</b> articles in <b data-count="specialties">11</b> specialties, adapted from published case reports.</span>
-    <span class="t-ar"><b data-count="cases">456</b> حالة و<b data-count="articles">456</b> مقالة في <b data-count="specialties">11</b> تخصصًا، مأخوذة من تقارير حالات منشورة.</span>
+    <span class="t-en"><b data-count="cases">1,089</b> cases and <b data-count="articles">1,089</b> articles in <b data-count="specialties">11</b> specialties, adapted from published case reports.</span>
+    <span class="t-ar"><b data-count="cases">1,089</b> حالة و<b data-count="articles">1,089</b> مقالة في <b data-count="specialties">11</b> تخصصًا، مأخوذة من تقارير حالات منشورة.</span>
   </p>
   <a class="plans-strip buy-only" href="#pricing">
     <span class="ps-text">
@@ -681,7 +698,7 @@
 
 <section id="learning">
   <div class="wrap split">
-    <div class="split-shot"><img class="shot-img" src="assets/shots/learning.webp" width="540" height="1088" loading="lazy" alt="Hakeem app: the Learning path with the placement test and the first unit"></div>
+    <div class="split-shot"><img class="shot-img" src="assets/shots/learning.webp?v=147" width="540" height="1088" loading="lazy" alt="Hakeem app: the Learning path with the placement test and the first unit"></div>
     <div>
       <span class="split-k"><span class="t-en">Learning path</span><span class="t-ar">مسار التعلم</span></span>
       <h2><span class="t-en">A study path that follows your stage</span><span class="t-ar">مسار مذاكرة على حسب مرحلتك</span></h2>
@@ -703,7 +720,7 @@
 
 <section id="past-exams">
   <div class="wrap split flip">
-    <div class="split-shot"><img class="shot-img" src="assets/shots/past-exams.webp" width="540" height="1088" loading="lazy" alt="Hakeem app: past exams by stage"></div>
+    <div class="split-shot"><img class="shot-img" src="assets/shots/past-exams.webp?v=147" width="540" height="1088" loading="lazy" alt="Hakeem app: past exams by stage"></div>
     <div>
       <span class="split-k"><span class="t-en">Past exams</span><span class="t-ar">الامتحانات السابقة</span></span>
       <h2><span class="t-en">Sudan Medical Council past exams. Hakeem finds your weak points.</span><span class="t-ar">امتحانات المجلس الطبي السوداني السابقة، وحكيم بيلقى نقاط ضعفك.</span></h2>
@@ -728,9 +745,9 @@
   <div class="wrap">
     <div class="section-title"><h2><span class="t-en">What a case looks like</span><span class="t-ar">شكل الحالة من جوّه</span></h2></div>
     <div class="shots">
-      <figure><img class="shot-img" src="assets/shots/cases.webp?v=145" width="540" height="1088" loading="lazy" alt="Hakeem app: the case list"><figcaption><span class="t-en">Pick a case by specialty and level</span><span class="t-ar">اختار الحالة حسب التخصص والمستوى</span></figcaption></figure>
-      <figure><img class="shot-img" src="assets/shots/exam.webp?v=145" width="540" height="1088" loading="lazy" alt="Hakeem app: physical examination"><figcaption><span class="t-en">Examine the patient</span><span class="t-ar">افحص المريض</span></figcaption></figure>
-      <figure><img class="shot-img" src="assets/shots/tests.webp?v=145" width="540" height="1088" loading="lazy" alt="Hakeem app: ordering tests"><figcaption><span class="t-en">Order only the tests you need</span><span class="t-ar">اطلب الفحوصات اللي محتاجها بس</span></figcaption></figure>
+      <figure><img class="shot-img" src="assets/shots/cases.webp?v=147" width="540" height="1088" loading="lazy" alt="Hakeem app: the case list"><figcaption><span class="t-en">Pick a case by specialty and level</span><span class="t-ar">اختار الحالة حسب التخصص والمستوى</span></figcaption></figure>
+      <figure><img class="shot-img" src="assets/shots/exam.webp?v=147" width="540" height="1088" loading="lazy" alt="Hakeem app: physical examination"><figcaption><span class="t-en">Examine the patient</span><span class="t-ar">افحص المريض</span></figcaption></figure>
+      <figure><img class="shot-img" src="assets/shots/tests.webp?v=147" width="540" height="1088" loading="lazy" alt="Hakeem app: ordering tests"><figcaption><span class="t-en">Order only the tests you need</span><span class="t-ar">اطلب الفحوصات اللي محتاجها بس</span></figcaption></figure>
     </div>
     <ol class="how">
       <li><span class="t-en">Read the presentation, take the history and examine the patient.</span><span class="t-ar">اقرأ شكوى المريض، وخذ التاريخ المرضي، وافحصه.</span></li>
@@ -758,19 +775,19 @@
 
 <section id="specialties" style="padding-top:20px">
   <div class="wrap">
-    <div class="section-title"><h2><span class="t-en">11 specialties</span><span class="t-ar">11 تخصصًا</span></h2><p><span class="t-en">Every case is adapted from a published, open-access case report. New cases reach the app without an update.</span><span class="t-ar">كل حالة مأخوذة من تقرير حالة منشور ومتاح للجميع، والحالات الجديدة بتوصل التطبيق بدون تحديث.</span></p></div>
+    <div class="section-title"><h2><span class="t-en"><span data-count="specialties">11</span> specialties</span><span class="t-ar"><span data-count="specialties">11</span> تخصصًا</span></h2><p><span class="t-en">Every case is adapted from a published, open-access case report. New cases reach the app without an update.</span><span class="t-ar">كل حالة مأخوذة من تقرير حالة منشور ومتاح للجميع، والحالات الجديدة بتوصل التطبيق بدون تحديث.</span></p></div>
     <div class="chips">
-      <span class="chip"><span class="t-en">Emergency</span><span class="t-ar">الطوارئ</span><small data-spec="emergency">57</small></span>
-      <span class="chip"><span class="t-en">Cardiology</span><span class="t-ar">القلب</span><small data-spec="cardiology">33</small></span>
-      <span class="chip"><span class="t-en">Critical Care</span><span class="t-ar">العناية المركزة</span><small data-spec="critical">38</small></span>
-      <span class="chip"><span class="t-en">Internal Medicine</span><span class="t-ar">الباطنية</span><small data-spec="internal">49</small></span>
-      <span class="chip"><span class="t-en">Surgery</span><span class="t-ar">الجراحة</span><small data-spec="surgery">57</small></span>
-      <span class="chip"><span class="t-en">Pediatrics</span><span class="t-ar">الأطفال</span><small data-spec="pediatrics">60</small></span>
-      <span class="chip"><span class="t-en">Obstetrics</span><span class="t-ar">النساء والتوليد</span><small data-spec="obstetrics">47</small></span>
-      <span class="chip"><span class="t-en">Neurology</span><span class="t-ar">الأعصاب</span><small data-spec="neurology">29</small></span>
-      <span class="chip"><span class="t-en">Oncology</span><span class="t-ar">الأورام</span><small data-spec="oncology">30</small></span>
-      <span class="chip"><span class="t-en">Dermatology</span><span class="t-ar">الجلدية</span><small data-spec="dermatology">27</small></span>
-      <span class="chip"><span class="t-en">Ophthalmology</span><span class="t-ar">العيون</span><small data-spec="ophthalmology">29</small></span>
+      <span class="chip"><span class="t-en">Emergency</span><span class="t-ar">الطوارئ</span><small data-spec="emergency">96</small></span>
+      <span class="chip"><span class="t-en">Cardiology</span><span class="t-ar">القلب</span><small data-spec="cardiology">89</small></span>
+      <span class="chip"><span class="t-en">Critical Care</span><span class="t-ar">العناية المركزة</span><small data-spec="critical">80</small></span>
+      <span class="chip"><span class="t-en">Internal Medicine</span><span class="t-ar">الباطنية</span><small data-spec="internal">116</small></span>
+      <span class="chip"><span class="t-en">Surgery</span><span class="t-ar">الجراحة</span><small data-spec="surgery">122</small></span>
+      <span class="chip"><span class="t-en">Pediatrics</span><span class="t-ar">الأطفال</span><small data-spec="pediatrics">123</small></span>
+      <span class="chip"><span class="t-en">Obstetrics</span><span class="t-ar">النساء والتوليد</span><small data-spec="obstetrics">109</small></span>
+      <span class="chip"><span class="t-en">Neurology</span><span class="t-ar">الأعصاب</span><small data-spec="neurology">85</small></span>
+      <span class="chip"><span class="t-en">Oncology</span><span class="t-ar">الأورام</span><small data-spec="oncology">90</small></span>
+      <span class="chip"><span class="t-en">Dermatology</span><span class="t-ar">الجلدية</span><small data-spec="dermatology">89</small></span>
+      <span class="chip"><span class="t-en">Ophthalmology</span><span class="t-ar">العيون</span><small data-spec="ophthalmology">90</small></span>
     </div>
   </div>
 </section>
@@ -878,23 +895,42 @@
     apply(h.classList.contains('light'), false);
     document.getElementById('theme').addEventListener('click', function () { apply(!h.classList.contains('light'), true); });
   })();
-  // Case and article numbers come from the live content index, so they stay current as cases are added.
+  // Case numbers come from the server, so they stay current as cases are added (owner, 2026-12-30): the total and the
+  // count in each specialty. The small v1/free/counts.json comes first; the full index is the fallback. Every address
+  // is tried at once, the Sudani bridge too, and the first answer wins. Without any answer the numbers above stay.
   (function () {
-    var bases = ['https://hakeemsim.com/v1/', 'https://medsim-content.hagoalomadah747.workers.dev/v1/'];
+    if (!window.fetch) return;
+    var fmt = function (n) { return Number(n).toLocaleString('en-US'); };
     function set(sel, v) { document.querySelectorAll(sel).forEach(function (el) { el.textContent = v; }); }
-    function tryBase(i) {
-      if (i >= bases.length || !window.fetch) return;
-      var ctl = window.AbortController ? new AbortController() : null;
-      if (ctl) setTimeout(function () { ctl.abort(); }, 6000);
-      fetch(bases[i] + 'index.json', { cache: 'no-cache', signal: ctl ? ctl.signal : undefined }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
-        var per = {}; (d.cases || []).forEach(function (c) { per[c.specialty] = (per[c.specialty] || 0) + 1; });
-        set('[data-count="cases"]', (d.cases || []).length);
-        set('[data-count="articles"]', (d.articles || []).length);
-        set('[data-count="specialties"]', Object.keys(per).length);
-        Object.keys(per).forEach(function (k) { set('[data-spec="' + k + '"]', per[k]); });
-      }).catch(function () { tryBase(i + 1); });
+    function show(cases, articles, per) {
+      set('[data-count="cases"]', fmt(cases)); set('[data-count="articles"]', fmt(articles));
+      set('[data-count="specialties"]', Object.keys(per).length);
+      Object.keys(per).forEach(function (k) { set('[data-spec="' + k + '"]', per[k]); });
     }
-    tryBase(0);
+    var BR = 'https://sd.hakeemsim.com/bridge.php?p=';
+    var bases = ['https://hakeemsim.com', 'https://content.hakeemsim.com', 'https://medsim-content.hagoalomadah747.workers.dev'];
+    function urls(path) { return bases.map(function (b) { return b + path; }).concat([BR + encodeURIComponent(path)]); }
+    function race(list, ms) {
+      return new Promise(function (ok, no) {
+        var left = list.length, done = false;
+        list.forEach(function (u) {
+          var c = window.AbortController ? new AbortController() : null;
+          var t = setTimeout(function () { if (c) c.abort(); }, ms);
+          fetch(u, { cache: 'no-store', signal: c ? c.signal : undefined }).then(function (r) { if (!r.ok) throw 0; return r.json(); })
+            .then(function (d) { clearTimeout(t); if (!done) { done = true; ok(d); } })
+            .catch(function () { clearTimeout(t); if (--left === 0 && !done) no(); });
+        });
+      });
+    }
+    var bucket = Math.floor(Date.now() / 600000);
+    race(urls('/v1/free/counts.json?v=' + bucket), 8000).then(function (d) {
+      if (!d || !d.per) throw 0; show(d.cases, d.articles, d.per);
+    }).catch(function () {
+      return race(urls('/v1/index.json'), 30000).then(function (d) {
+        var per = {}; (d.cases || []).forEach(function (c) { if (c.specialty) per[c.specialty] = (per[c.specialty] || 0) + 1; });
+        show((d.cases || []).length, (d.articles || []).length, per);
+      });
+    }).catch(function () { });
   })();
 </script>
 
