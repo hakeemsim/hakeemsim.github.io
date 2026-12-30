@@ -994,8 +994,8 @@
       } catch (e) { gsiState = 3; }
     }
     function gsi() {
-      // Only on hakeemsim.com: Google accepts the button only on the addresses listed for the web client.
-      if (!/^(www\.)?hakeemsim\.com$/.test(location.hostname)) return;
+      // Only on the addresses listed for the web client (hakeemsim.com, www, hakeemsim.github.io; owner 2026-12-30).
+      if (!/^((www\.)?hakeemsim\.com|hakeemsim\.github\.io)$/.test(location.hostname)) return;
       if (gsiState === 2) return;
       if (window.google && google.accounts && google.accounts.id) { gsiButton(); return; }
       if (gsiState) return;
