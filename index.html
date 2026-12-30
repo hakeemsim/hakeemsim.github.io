@@ -250,6 +250,15 @@
   .must b.ar { display:block; font-size:18px; margin:6px 0; text-align:center; }
   .sub-file { width:100%; font:inherit; font-size:14px; padding:10px; border:1px dashed var(--soft2); border-radius:12px; background:var(--bg); color:var(--ink); margin:0 0 12px; }
   #sub-modal .trial-box { max-height:calc(100vh - 32px); overflow:auto; }
+  /* Phone browsers (owner, 2026-12-30): 100vh is taller than the visible area under the address and tool bars, so
+     the window's top and bottom were cut off. The visible height (dvh) keeps the whole window and its edges in view,
+     and scrolling inside the window does not move the page behind it. */
+  .trial-modal { height:100vh; height:100dvh; padding:max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); }
+  .trial-box { max-height:calc(100vh - 32px); max-height:calc(100dvh - 32px); overflow:auto; overscroll-behavior:contain; }
+  #sub-modal .trial-box { max-height:calc(100dvh - 32px); }
+  /* The trial and subscribe windows are in English only for now: they keep left-to-right text on the Arabic page. */
+  .trial-modal .trial-box { direction:ltr; text-align:left; }
+  .trial-modal .trial-box [lang="ar"] { direction:rtl; }
   @media (max-width: 640px) { .plans { grid-template-columns:1fr; } }
   /* ===== hk-redesign (2026-11-29) ===== */
   /* hk-bento-last: the 7th feature closes the grid as a full-width card */
@@ -890,7 +899,7 @@
 </script>
 
 <div class="trial-modal" id="trial-modal" role="dialog" aria-modal="true" aria-labelledby="trial-title" onclick="if (event.target === this) Trial.close()">
-  <div class="trial-box">
+  <div class="trial-box" dir="ltr" lang="en">
     <button class="x" type="button" aria-label="Close" onclick="Trial.close()">×</button>
     <div class="trial-step on" id="trial-s1">
       <h3 id="trial-title">Free access code</h3>
@@ -980,7 +989,7 @@
   });
 </script>
 <div class="trial-modal" id="sub-modal" role="dialog" aria-modal="true" aria-labelledby="sub-title" onclick="if (event.target === this) Sub.close()">
-  <div class="trial-box">
+  <div class="trial-box" dir="ltr" lang="en">
     <button class="x" type="button" aria-label="Close" onclick="Sub.close()">×</button>
     <div class="trial-step on" id="sub-s1">
       <h3 id="sub-title">Subscribe — <span class="sub-plan"></span></h3>
