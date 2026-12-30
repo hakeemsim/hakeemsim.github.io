@@ -1,0 +1,50 @@
+# Keeps the case numbers that link previews read (WhatsApp and others run no script) and the share picture current
+# (owner, 2026-12-30). Reads the server's counts file, rewrites index.html and assets/og-share.jpg, and commits only
+# when the numbers changed. On a claude/* branch it only draws them and keeps the result as a run artifact.
+name: Site case counts
+on:
+  schedule:
+    - cron: "12,42 * * * *"
+  workflow_dispatch:
+  push:
+    branches: ["claude/**"]
+    paths: [".github/workflows/site-counts.yml", ".github/scripts/site_counts.py"]
+permissions:
+  contents: write
+concurrency:
+  group: site-counts
+  cancel-in-progress: false
+jobs:
+  counts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the counts
+        run: |
+          set -e
+          for u in https://medsim-content.hagoalomadah747.workers.dev/v1/free/counts.json https://hakeemsim.com/v1/free/counts.json https://content.hakeemsim.com/v1/free/counts.json; do
+            curl -sf -m 30 -o counts.json "$u" && python3 -c "import json;d=json.load(open('counts.json'));assert d['cases']>0" && break
+          done
+          cat counts.json
+      - name: Font and Pillow
+        run: |
+          pip install --quiet pillow
+          curl -sfL -m 60 -o ReadexPro.ttf "https://github.com/google/fonts/raw/main/ofl/readexpro/ReadexPro%5BHEXP%2Cwght%5D.ttf"
+      - name: Rewrite the page and draw the picture
+        run: python3 .github/scripts/site_counts.py counts.json --image && git diff --stat
+      - name: Commit (main only)
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git add index.html assets/og-share.jpg
+          if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git commit -qm "Case numbers for link previews: $(python3 -c "import json;d=json.load(open('counts.json'));print(d['cases'],'cases,',d['specialties'],'specialties')")"
+          git push -q origin HEAD:main
+      - name: Keep the drawing on a preview branch (claude/* only, not merged anywhere)
+        if: github.ref != 'refs/heads/main'
+        run: |
+          mkdir -p /tmp/p && cp index.html assets/og-share.jpg counts.json /tmp/p/ && cd /tmp/p
+          git init -q -b main . && git config user.name "preview-bot" && git config user.email "preview-bot@users.noreply.github.com"
+          git add . && git commit -qm "Site counts preview for ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/preview/site-counts
