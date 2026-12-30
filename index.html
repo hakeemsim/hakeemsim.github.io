@@ -264,7 +264,6 @@
   .count-card .count-line { display:block; font-size:19px; font-weight:600; margin-top:6px; }
   .count-card small { display:block; font-size:13px; opacity:.85; margin-top:6px; }
   /* The sticky bar: page text no longer shows in the gap above it, and a section opened from a link starts below it. */
-  nav { background:linear-gradient(var(--bg) 72%, transparent); }
   section[id], header[id], [id="download"], [id="pricing"] { scroll-margin-top:84px; }
   /* The trial and subscribe windows are in English only for now: they keep left-to-right text on the Arabic page. */
   .trial-modal .trial-box { direction:ltr; text-align:left; }
@@ -287,7 +286,9 @@
   a, button, summary, .chip { cursor:pointer; }
 
   /* glass navigation pill */
-  nav { background:transparent; border-bottom:0; backdrop-filter:none; padding-top:10px; }
+  /* The strip around the pill is the page colour, so text scrolling under it no longer shows through (owner, 2026-12-30). */
+  nav { background:transparent; border-bottom:0; backdrop-filter:none; padding:10px 0 8px; transition:background-color .2s ease, box-shadow .2s ease; }
+  html.scrolled nav { background:var(--bg); box-shadow:0 10px 14px -12px rgba(0,0,0,.18); }
   nav .wrap { height:58px; background:var(--nav); backdrop-filter:blur(14px) saturate(1.4); -webkit-backdrop-filter:blur(14px) saturate(1.4);
               border:1px solid var(--soft); border-radius:18px; box-shadow:var(--shadow); padding:0 10px 0 14px; max-width:1060px; }
   .brand span { color:var(--pri); }
@@ -651,6 +652,7 @@
     </div>
   </div>
 </nav>
+<script>(function(){var h=document.documentElement,f=function(){h.classList.toggle('scrolled',window.scrollY>4)};f();addEventListener('scroll',f,{passive:true});})();</script>
 
 <header class="hero">
   <div class="wrap">
