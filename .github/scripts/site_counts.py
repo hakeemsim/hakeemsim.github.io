@@ -41,20 +41,27 @@ def draw(c, out="assets/og-share.jpg", base="assets/og-image.jpg", font="ReadexP
     g = ImageDraw.Draw(img)
     def f(size, weight):
         ft = ImageFont.truetype(font, size)
-        try: ft.set_variation_by_axes([100, weight])
+        try:
+            axes = ft.get_variation_axes()
+            ft.set_variation_by_axes([weight if b"eight" in (a.get("name") or b"") or a.get("name") == "Weight" else a.get("default", 0) for a in axes])
         except Exception:
-            try: ft.set_variation_by_axes([weight])
-            except Exception: pass
+            pass
         return ft
+    def put(xy, text, size, weight, fill, maxw):
+        while size > 14:
+            ft = f(size, weight)
+            if g.textlength(text, font=ft) <= maxw: break
+            size -= 2
+        g.text(xy, text, font=ft, fill=fill)
     red, ink, sub = (183, 54, 39), (28, 25, 23), (87, 83, 78)
-    g.text((70, 92), "HAKEEM", font=f(92, 700), fill=red)
-    g.text((72, 214), "Clinical case simulator", font=f(40, 600), fill=ink)
-    g.text((72, 262), "for medical students", font=f(40, 600), fill=ink)
+    put((70, 92), "HAKEEM", 92, 700, red, 520)
+    put((72, 214), "Clinical case simulator", 40, 600, ink, 520)
+    put((72, 262), "for medical students", 40, 600, ink, 520)
     # the count card
     g.rounded_rectangle((70, 340, 560, 500), radius=26, fill=(176, 52, 37))
-    g.text((100, 352), fmt(c["cases"]), font=f(78, 700), fill=(255, 255, 255))
-    g.text((102, 446), f"cases in {int(c['specialties'])} specialties", font=f(30, 600), fill=(255, 236, 228))
-    g.text((72, 540), "Android  ·  works offline  ·  hakeemsim.github.io", font=f(26, 500), fill=sub)
+    put((100, 352), fmt(c["cases"]), 78, 700, (255, 255, 255), 430)
+    put((102, 446), f"cases in {int(c['specialties'])} specialties", 30, 600, (255, 236, 228), 430)
+    put((72, 540), "Android  ·  works offline  ·  hakeemsim.github.io", 24, 500, sub, 520)
     img.save(out, "JPEG", quality=84, optimize=True, progressive=True)
 
 if __name__ == "__main__":
