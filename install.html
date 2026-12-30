@@ -42,7 +42,7 @@
 <p class="lead">Four steps, about two minutes. Android shows a few warnings the first time because Hakeem is installed from this website and not from Google Play. Below, each warning is explained.</p>
 
 <div class="dl">
-  <a class="btn" href="https://github.com/hakeemsim/hakeemsim.github.io/releases/latest/download/Hakeem.apk">⬇ Download Hakeem (APK)</a>
+  <a data-dl class="btn" href="https://github.com/hakeemsim/hakeemsim.github.io/releases/latest/download/Hakeem.apk">⬇ Download Hakeem (APK)</a>
   <a class="alt" href="https://github.com/hakeemsim/hakeemsim.github.io/releases/latest/download/Hakeem.apk">Download not starting? Use the GitHub mirror</a>
 </div>
 <ul class="facts">
@@ -90,5 +90,51 @@
 <p class="note" style="text-align:center">Hakeem is an educational simulator for medical students. It does not replace clinical judgement or supervision.</p>
 </main>
 <footer><a href="help.html">Help</a> · <a href="about.html">About</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></footer>
+<script>
+  // Download buttons (owner, 2026-12-30): the APK from Cloudflare (hakeemsim.com) when it answers, from the Sudani
+  // bridge (sd.hakeemsim.com) when Cloudflare does not, and from the GitHub release when neither answers.
+  // Both servers are checked once when the page opens; the button's own link (GitHub) works without JavaScript.
+  (function () {
+    var links = document.querySelectorAll('a[data-dl]');
+    if (!links.length || !window.fetch) return;
+    var BRIDGE = 'https://sd.hakeemsim.com/bridge.php?p=';
+    var onSite = /(^|\.)hakeemsim\.com$/.test(location.hostname);
+    var cfBase = onSite ? '' : 'https://hakeemsim.com';
+    var routes = [
+      { probe: cfBase + '/v1/app/latest.json', apk: cfBase + '/download/apk' },
+      { probe: BRIDGE + encodeURIComponent('/v1/app/latest.json'), apk: BRIDGE + encodeURIComponent('/v1/app/apk') }
+    ];
+    var state = routes.map(function () { return null; }); // null = still checking, true = answered, false = failed
+    var waiting = [];
+    var decide = function () {
+      // The first route in order that answered, once every route before it has failed.
+      for (var i = 0; i < routes.length; i++) {
+        if (state[i] === true) return routes[i].apk;
+        if (state[i] === null) return null;
+      }
+      return '';  // none answered: keep the GitHub link
+    };
+    var settle = function () {
+      var u = decide(); if (u === null) return;
+      if (u) links.forEach(function (a) { a.href = u; });
+      var w = waiting; waiting = []; w.forEach(function (f) { f(); });
+    };
+    routes.forEach(function (r, i) {
+      var c = window.AbortController ? new AbortController() : null;
+      var t = setTimeout(function () { if (c) c.abort(); state[i] = false; settle(); }, 8000);
+      fetch(r.probe, { cache: 'no-store', signal: c ? c.signal : undefined }).then(function (res) {
+        clearTimeout(t); state[i] = !!res.ok; settle();
+      }, function () { clearTimeout(t); state[i] = false; settle(); });
+    });
+    links.forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        if (decide() !== null) return;  // already decided: the link is right
+        e.preventDefault();
+        var go = function () { location.href = a.href; };
+        waiting.push(go);
+      });
+    });
+  })();
+</script>
 </body>
 </html>
