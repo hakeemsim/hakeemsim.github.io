@@ -23,8 +23,8 @@
   })();
 </script>
 <style>
-  .in-app #download, .in-app a[href^="/download"], .in-app a[href$=".apk"], .in-app a[href="#download"], .in-app .dl-only,
-  .in-app-direct #download, .in-app-direct a[href^="/download"], .in-app-direct a[href$=".apk"], .in-app-direct a[href="#download"], .in-app-direct .dl-only { display:none !important; }
+  .in-app #download, .in-app a[href^="/download"], .in-app a[href$=".apk"], .in-app a[href="#download"], .in-app a[href^="install"], .in-app .dl-only,
+  .in-app-direct #download, .in-app-direct a[href^="/download"], .in-app-direct a[href$=".apk"], .in-app-direct a[href="#download"], .in-app-direct a[href^="install"], .in-app-direct .dl-only { display:none !important; }
   /* No prices or purchase flow inside the app (Google Play payments policy). */
   .in-app #pricing, .in-app .buy-only, .in-app #sub-modal { display:none !important; }
   /* Shown only when the server says subscriptions are configured (/api/sub/plans ready). */
@@ -628,7 +628,7 @@
         <svg class="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
       </button>
       <a class="btn btn-ghost btn-sm buy-only nav-plans" href="#pricing"><span class="t-en">Plans</span><span class="t-ar">الاشتراك</span></a>
-      <a class="btn btn-primary btn-sm" href="#download"><span class="t-en">Download</span><span class="t-ar">تحميل</span></a>
+      <a class="btn btn-primary btn-sm" href="install.html"><span class="t-en">Download</span><span class="t-ar">تحميل</span></a>
     </div>
   </div>
 </nav>
@@ -643,11 +643,11 @@
         <span class="t-ar">تستقبل المريض من أول دقيقة حتى التشخيص النهائي. تأخذ التاريخ المرضي، وتفحص، وتثبّت حالته، وتطلب الفحوصات، وتعالج. وفي النهاية تشوف كل قرار أخذته وأثره على نتيجتك.</span>
       </p>
       <div class="cta">
-        <a data-dl class="btn btn-primary" href="https://github.com/hakeemsim/hakeemsim.github.io/releases/latest/download/Hakeem.apk"><span class="t-en">Download for Android</span><span class="t-ar">حمّل التطبيق لأندرويد</span></a>
+        <a class="btn btn-primary" href="install.html"><span class="t-en">Download for Android</span><span class="t-ar">حمّل التطبيق لأندرويد</span></a>
         <a class="btn btn-ghost buy-only" href="#pricing"><span class="t-en">Plans</span><span class="t-ar">الاشتراك</span></a>
       </div>
       <div class="trial-bar"><button class="btn btn-ghost" type="button" onclick="Trial.open()"><span class="t-en">Get a free access code</span><span class="t-ar">احصل على كود تجربة مجاني</span></button></div>
-      <p class="note dl-only"><span class="t-en">Android 8.0 or newer. Works offline. Download not starting? Use the</span><span class="t-ar">أندرويد 8 أو أحدث، ويشتغل بدون إنترنت. التحميل ما بدأ؟ استعمل</span> <a href="https://github.com/hakeemsim/hakeemsim.github.io/releases/latest/download/Hakeem.apk" style="color:var(--ember);font-weight:600"><span class="t-en">GitHub mirror</span><span class="t-ar">رابط GitHub البديل</span></a></p>
+      <p class="note dl-only"><span class="t-en">Android 8.0 or newer. Works offline. The download page explains each step.</span><span class="t-ar">أندرويد 8 أو أحدث، ويشتغل بدون إنترنت. صفحة التحميل بتشرح كل خطوة.</span></p>
     </div>
     <div class="hero-shot">
       <img class="shot-img" src="assets/shots/hero-patient.webp?v=145" width="540" height="1088" alt="Hakeem app: an open case showing the patient's complaint and vital signs">
@@ -828,8 +828,7 @@
     <h2 style="font-size:30px;margin:16px 0 6px;font-weight:600"><span class="t-en">Get Hakeem for Android</span><span class="t-ar">حمّل حكيم لأندرويد</span></h2>
     <p style="color:var(--muted);margin:0 0 22px"><span class="t-en">The iPhone version comes later.</span><span class="t-ar">نسخة الآيفون جاية لاحقًا.</span></p>
     <div class="cta" style="justify-content:center">
-      <a data-dl class="btn btn-primary" href="https://github.com/hakeemsim/hakeemsim.github.io/releases/latest/download/Hakeem.apk"><span class="t-en">Download APK</span><span class="t-ar">تحميل APK</span></a>
-      <a class="btn btn-ghost" href="https://github.com/hakeemsim/hakeemsim.github.io/releases/latest/download/Hakeem.apk"><span class="t-en">GitHub mirror</span><span class="t-ar">رابط GitHub البديل</span></a>
+      <a class="btn btn-primary" href="install.html"><span class="t-en">Download APK</span><span class="t-ar">تحميل APK</span></a>
     </div>
     <p class="note"><span class="t-en">If Android asks, allow installing apps from this source. If Google Play Protect asks to scan the app, tap <b>Scan app</b>. This is normal for apps installed from outside the Play Store. Updates keep your progress.</span><span class="t-ar">لو أندرويد سألك، اسمح بتثبيت التطبيقات من المصدر ده. ولو Google Play Protect طلب فحص التطبيق، اضغط <b>Scan app</b>. ده عادي لأي تطبيق من برّه متجر Play، والتحديثات ما بتمسح تقدّمك.</span> <a href="install.html" style="color:var(--ember);font-weight:600"><span class="t-en">Install guide</span><span class="t-ar">خطوات التثبيت</span></a></p>
   </div>
@@ -1284,50 +1283,8 @@
   })();
 </script>
 <script>
-  // Download buttons (owner, 2026-12-30): the APK from Cloudflare (hakeemsim.com) when it answers, from the Sudani
-  // bridge (sd.hakeemsim.com) when Cloudflare does not, and from the GitHub release when neither answers.
-  // Both servers are checked once when the page opens; the button's own link (GitHub) works without JavaScript.
-  (function () {
-    var links = document.querySelectorAll('a[data-dl]');
-    if (!links.length || !window.fetch) return;
-    var BRIDGE = 'https://sd.hakeemsim.com/bridge.php?p=';
-    var onSite = /(^|\.)hakeemsim\.com$/.test(location.hostname);
-    var cfBase = onSite ? '' : 'https://hakeemsim.com';
-    var routes = [
-      { probe: cfBase + '/v1/app/latest.json', apk: cfBase + '/download/apk' },
-      { probe: BRIDGE + encodeURIComponent('/v1/app/latest.json'), apk: BRIDGE + encodeURIComponent('/v1/app/apk') }
-    ];
-    var state = routes.map(function () { return null; }); // null = still checking, true = answered, false = failed
-    var waiting = [];
-    var decide = function () {
-      // The first route in order that answered, once every route before it has failed.
-      for (var i = 0; i < routes.length; i++) {
-        if (state[i] === true) return routes[i].apk;
-        if (state[i] === null) return null;
-      }
-      return '';  // none answered: keep the GitHub link
-    };
-    var settle = function () {
-      var u = decide(); if (u === null) return;
-      if (u) links.forEach(function (a) { a.href = u; });
-      var w = waiting; waiting = []; w.forEach(function (f) { f(); });
-    };
-    routes.forEach(function (r, i) {
-      var c = window.AbortController ? new AbortController() : null;
-      var t = setTimeout(function () { if (c) c.abort(); state[i] = false; settle(); }, 8000);
-      fetch(r.probe, { cache: 'no-store', signal: c ? c.signal : undefined }).then(function (res) {
-        clearTimeout(t); state[i] = !!res.ok; settle();
-      }, function () { clearTimeout(t); state[i] = false; settle(); });
-    });
-    links.forEach(function (a) {
-      a.addEventListener('click', function (e) {
-        if (decide() !== null) return;  // already decided: the link is right
-        e.preventDefault();
-        var go = function () { location.href = a.href; };
-        waiting.push(go);
-      });
-    });
-  })();
+  // Every Download button opens the install page (install.html), whose button picks Cloudflare, the Sudani bridge or
+  // GitHub (owner, 2026-12-30).
 </script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </body>

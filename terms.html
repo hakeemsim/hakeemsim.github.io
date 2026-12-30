@@ -1,7 +1,16 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-title-en="Terms of Use · Hakeem" data-title-ar="شروط الاستخدام · حكيم">
 <head>
 <meta charset="utf-8">
+<script>
+  // Language: ?lang= wins, then the visitor's saved choice, then the device language (the same as the home page).
+  (function () {
+    var h = document.documentElement, q = location.search.match(/[?&]lang=(ar|en)/), l = q ? q[1] : null;
+    try { l = l || localStorage.getItem('hk_lang'); } catch (e) { }
+    if (!l) l = /^ar\b/i.test((navigator.languages && navigator.languages[0]) || navigator.language || '') ? 'ar' : 'en';
+    h.lang = l; h.dir = l === 'ar' ? 'rtl' : 'ltr';
+  })();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Terms of Use · Hakeem</title>
 <link rel="canonical" href="https://hakeemsim.com/terms">
@@ -17,13 +26,15 @@
 <meta property="og:image:alt" content="Hakeem: clinical case simulator for medical students">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/page.css">
 </head>
 <body>
-<header><a class="brand" href="./"><img src="assets/icon-192.png" alt=""> HAKEEM</a></header>
-<main>
+<header><a class="brand" href="./"><img src="assets/icon-192.png" alt=""> HAKEEM</a><button class="lang-btn" id="lang" type="button" aria-label="Language / اللغة"><span class="t-en">العربية</span><span class="t-ar">English</span></button></header>
+<main class="t-en">
 <h1>Terms of Use</h1>
-<p class="muted">Last updated: 12 November 2026</p>
+<p class="muted">Last updated: 30 December 2026</p>
 
 <h2>1. Educational use only</h2>
 <p>Hakeem is an educational simulator for medical students and healthcare professionals. Cases are based on
@@ -35,11 +46,12 @@ treat or make decisions about real patients; always follow local guidelines and 
 article credits its source. Exam practice questions are recalled questions reviewed for teaching and are not
 official examination papers.</p>
 
-<h2>3. Access codes</h2>
+<h2>3. Your account and access codes</h2>
 <ul>
-<li>Some content requires an access code. A code is personal and works on one device at a time.</li>
+<li>Some content requires an access code. A code is personal and works with your account on one phone at a time.</li>
 <li>Do not share, resell or publish access codes. Codes that are misused may be disabled.</li>
-<li>To move a code to a new phone, use "Move my access code to this phone" in the app or contact us.</li>
+<li>To move your subscription to a new phone, sign in there with the same email or Google account. The account cannot
+move back to the old phone for 14 days. You can also contact us.</li>
 </ul>
 
 <h2>4. Acceptable use</h2>
@@ -56,6 +68,37 @@ errors. To the extent permitted by law, we are not liable for decisions made usi
 <h2>7. Contact</h2>
 <p>WhatsApp: <a href="https://wa.me/249910981837">+249 91 098 1837</a></p>
 </main>
-<footer><a href="help.html">Help</a> · <a href="about.html">About</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></footer>
+<main class="t-ar">
+<h1>شروط الاستخدام</h1>
+<p class="muted">آخر تحديث: 30 ديسمبر 2026</p>
+
+<h2>1. للتعليم بس</h2>
+<p>حكيم محاكي تعليمي لطلاب الطب والعاملين في المجال الصحي. الحالات مبنية على تقارير حالات منشورة ومبسّطة للتعليم. حكيم ما جهاز طبي. ما تستعملو لتشخيص أو علاج مرضى حقيقيين أو لاتخاذ قرارات عنهم؛ اتّبع دايمًا الإرشادات المحلية ونصيحة الأطباء الأكبر منك.</p>
+
+<h2>2. المحتوى والمصادر</h2>
+<p>الحالات والمقالات مأخوذة ومعدّلة من تقارير حالات متاحة للجميع ومنشورة برخص المشاع الإبداعي (Creative Commons)، وكل مقالة بتذكر مصدرها. أسئلة التمرين على الامتحانات أسئلة متذكّرة ومراجعة للتعليم، وليست أوراق امتحان رسمية.</p>
+
+<h2>3. الحساب وأكواد الاشتراك</h2>
+<ul>
+<li>بعض المحتوى محتاج كود اشتراك. الكود شخصي، وبيشتغل مع حسابك في تلفون واحد في المرة.</li>
+<li>ما تشارك أكواد الاشتراك ولا تبيعها ولا تنشرها. الأكواد البتتستعمل غلط ممكن تتقفل.</li>
+<li>عشان تنقل اشتراكك لتلفون جديد، سجّل دخول هناك بنفس الإيميل أو حساب جوجل. الحساب ما بيرجع للتلفون القديم قبل 14 يوم. وممكن تكلّمنا كمان.</li>
+</ul>
+
+<h2>4. الاستخدام المقبول</h2>
+<p>ما تنسخ التطبيق أو محتواه، ولا تعيد توزيعو، ولا تفكّكو، أكتر من البتسمح بيهو رخص المحتوى، وما تتدخّل في عمل الخدمة.</p>
+
+<h2>5. بدون ضمان</h2>
+<p>التطبيق مقدّم «كما هو». بنشتغل عشان المحتوى يكون صحيح، لكن ما بنقدر نضمن إنو كامل أو خالي من الأخطاء. وفي الحدود البيسمح بيها القانون، ما بنكون مسؤولين عن قرارات اتأخذت باستعمال التطبيق.</p>
+
+<h2>6. التغييرات</h2>
+<p>ممكن نحدّث الشروط دي؛ والتاريخ الفوق بيوضّح آخر نسخة.</p>
+
+<h2>7. التواصل</h2>
+<p>واتساب: <a href="https://wa.me/249910981837" dir="ltr">+249 91 098 1837</a></p>
+<p class="muted">النسخة العربية ترجمة للنسخة الإنجليزية. لو اختلفن، النسخة الإنجليزية هي المعتمدة.</p>
+</main>
+<footer><a href="help.html"><span class="t-en">Help</span><span class="t-ar">المساعدة</span></a> · <a href="about.html"><span class="t-en">About</span><span class="t-ar">عن حكيم</span></a> · <a href="privacy.html"><span class="t-en">Privacy</span><span class="t-ar">الخصوصية</span></a> · <a href="terms.html"><span class="t-en">Terms</span><span class="t-ar">الشروط</span></a></footer>
+<script src="assets/lang.js"></script>
 </body>
 </html>

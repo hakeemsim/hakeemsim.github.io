@@ -1,10 +1,21 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-title-en="Hakeem connection check" data-title-ar="فحص الاتصال · حكيم">
 <head>
 <meta charset="utf-8">
+<script>
+  // Language: ?lang= wins, then the visitor's saved choice, then the device language (the same as the home page).
+  (function () {
+    var h = document.documentElement, q = location.search.match(/[?&]lang=(ar|en)/), l = q ? q[1] : null;
+    try { l = l || localStorage.getItem('hk_lang'); } catch (e) { }
+    if (!l) l = /^ar\b/i.test((navigator.languages && navigator.languages[0]) || navigator.language || '') ? 'ar' : 'en';
+    h.lang = l; h.dir = l === 'ar' ? 'rtl' : 'ltr';
+  })();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hakeem connection check</title>
 <link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root { --bg:#FAF7F4; --card:#fff; --ink:#1C1917; --muted:#57534E; --line:#EBE3DC; --pri:#B83B28; --ok:#16A34A; --okbg:#DCFCE7; --bad:#DC2626; --badbg:#FEE2E2; --wait:#D97706; --waitbg:#FEF3C7; }
   * { box-sizing:border-box; }
@@ -25,56 +36,81 @@
   .go { width:100%; font:inherit; font-weight:700; font-size:16px; padding:13px; border:0; border-radius:12px; background:var(--pri); color:#fff; cursor:pointer; }
   .meta { font-size:12px; color:var(--muted); text-align:center; margin-top:10px; }
   .summary { font-weight:700; text-align:center; font-size:15px; }
+  html[lang="ar"] .t-en, html[lang="en"] .t-ar { display:none !important; }
+  html[lang="ar"] body { font-family:'Readex Pro', system-ui, sans-serif; }
+  .top { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 4px; }
+  .top h1 { margin:0; }
+  .lang-btn { font:inherit; font-size:14px; font-weight:600; padding:7px 14px; border-radius:999px; border:1px solid var(--line); background:#fff; color:var(--ink); cursor:pointer; }
+  .host { direction:ltr; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>HAKEEM</h1>
-  <p class="lead"><b>Connection check.</b> Choose your network, tap the button, wait a few seconds, then send us a screenshot of this page.</p>
+  <div class="top"><h1>HAKEEM</h1><button class="lang-btn" id="lang" type="button" aria-label="Language / اللغة"><span class="t-en">العربية</span><span class="t-ar">English</span></button></div>
+  <p class="lead"><span class="t-en"><b>Connection check.</b> Choose your network, tap the button, wait a few seconds, then send us a screenshot of this page.</span><span class="t-ar"><b>فحص الاتصال.</b> اختار شبكتك، واضغط الزرار، واستنى كم ثانية، وبعدها أرسل لينا صورة شاشة للصفحة دي.</span></p>
 
   <div class="card">
-    <p class="name" style="margin:0 0 8px">1. Your network</p>
+    <p class="name" style="margin:0 0 8px"><span class="t-en">1. Your network</span><span class="t-ar">1. شبكتك</span></p>
     <div class="nets" id="nets"></div>
   </div>
 
   <div class="card">
-    <p class="name" style="margin:0 0 4px">2. Hakeem addresses</p>
+    <p class="name" style="margin:0 0 4px"><span class="t-en">2. Hakeem addresses</span><span class="t-ar">2. عناوين حكيم</span></p>
     <div id="list"></div>
   </div>
 
-  <button class="go" id="go" type="button">Check now</button>
+  <button class="go" id="go" type="button"></button>
   <div class="card" id="sum" style="display:none;margin-top:12px"><p class="summary" id="sumtext"></p></div>
   <p class="meta" id="meta"></p>
 </div>
 <script>
   // Each address is tried with a no-cors request (the answer cannot be read, but a reply at all proves the address
   // is reachable from this network). 10 s timeout. Nothing is sent anywhere: the result stays on this screen.
+  // Words in the page's language (Arabic or English), read each time the list is drawn.
+  var AR = function () { return document.documentElement.lang === 'ar'; };
+  var T = function (en, ar) { return AR() ? ar : en; };
   var TARGETS = [
-    { name: 'Website', url: 'https://hakeemsim.com/assets/icon-192.png' },
-    { name: 'Website (www)', url: 'https://www.hakeemsim.com/assets/icon-192.png' },
-    { name: 'App content server', url: 'https://content.hakeemsim.com/v1/index.sig' },
-    { name: 'App backup server', url: 'https://medsim-content.hagoalomadah747.workers.dev/v1/index.sig' },
-    { name: 'App download (GitHub)', url: 'https://github.com/hakeemsim/hakeemsim.github.io/releases' },
-    { name: 'This page (GitHub copy)', url: location.origin + location.pathname.replace(/[^\/]*$/, '') + 'assets/favicon.png' }
+    { name: ['Website', 'الموقع'], url: 'https://hakeemsim.com/assets/icon-192.png' },
+    { name: ['Website (www)', 'الموقع (www)'], url: 'https://www.hakeemsim.com/assets/icon-192.png' },
+    { name: ['App content server', 'سيرفر محتوى التطبيق'], url: 'https://content.hakeemsim.com/v1/index.sig' },
+    { name: ['App backup server', 'سيرفر التطبيق الاحتياطي'], url: 'https://medsim-content.hagoalomadah747.workers.dev/v1/index.sig' },
+    { name: ['Sudani bridge (second route in Sudan)', 'الجسر السوداني (الطريق التاني في السودان)'], url: 'https://sd.hakeemsim.com/bridge-health' },
+    { name: ['App download (GitHub)', 'تحميل التطبيق (GitHub)'], url: 'https://github.com/hakeemsim/hakeemsim.github.io/releases' },
+    { name: ['This page (GitHub copy)', 'الصفحة دي (نسخة GitHub)'], url: location.origin + location.pathname.replace(/[^\/]*$/, '') + 'assets/favicon.png' }
   ];
-  var NETS = ['Zain', 'MTN', 'Sudani', 'Wi-Fi', 'Other'];
+  var NETS = [['Zain', 'زين'], ['MTN', 'MTN'], ['Sudani', 'سوداني'], ['Wi-Fi', 'واي فاي'], ['Other', 'غيرها']];
+  var last = [], done = null;
   var net = '';
   var $ = function (id) { return document.getElementById(id); };
   function hostOf(u) { try { return new URL(u).host; } catch (e) { return u; } }
   function renderNets() {
-    $('nets').innerHTML = NETS.map(function (n) { return '<button type="button" class="' + (n === net ? 'on' : '') + '" data-n="' + n + '">' + n + '</button>'; }).join('');
+    $('nets').innerHTML = NETS.map(function (n) { return '<button type="button" class="' + (n[0] === net ? 'on' : '') + '" data-n="' + n[0] + '">' + T(n[0], n[1]) + '</button>'; }).join('');
     Array.prototype.forEach.call($('nets').querySelectorAll('button'), function (b) { b.onclick = function () { net = b.getAttribute('data-n'); renderNets(); stamp(); }; });
   }
+  function pill(s) {
+    if (!s) return { k: '', t: '—' };
+    if (s.k === 'wait') return { k: 'wait', t: T('Checking…', 'بيفحص…') };
+    if (s.k === 'ok') return { k: 'ok', t: T('✓ Works · ', '✓ شغال · ') + (s.ms / 1000).toFixed(1) + T(' s', ' ث') };
+    return { k: 'bad', t: T('✗ Blocked / no reply', '✗ مقفول / ما رد') };
+  }
   function renderList(state) {
+    last = state;
     $('list').innerHTML = TARGETS.map(function (t, i) {
-      var s = state[i] || { k: '', t: '—' };
-      return '<div class="row"><div><div class="name">' + t.name + '</div><div class="host">' + hostOf(t.url) + '</div></div>' +
+      var s = pill(state[i]);
+      return '<div class="row"><div><div class="name">' + T(t.name[0], t.name[1]) + '</div><div class="host">' + hostOf(t.url) + '</div></div>' +
         '<span class="pill ' + s.k + '">' + s.t + '</span></div>';
     }).join('');
   }
+  function netName() { for (var i = 0; i < NETS.length; i++) if (NETS[i][0] === net) return T(NETS[i][0], NETS[i][1]); return net; }
+  function summary() {
+    if (!done) return;
+    var n = done.filter(Boolean).length, all = done.length;
+    $('sumtext').textContent = n === all ? T('All Hakeem addresses work on this network ✓', 'كل عناوين حكيم شغالة في الشبكة دي ✓')
+      : T((all - n) + ' of ' + all + ' addresses do not open on this network', (all - n) + ' من ' + all + ' عناوين ما بتفتح في الشبكة دي');
+  }
   function stamp(extra) {
     var d = new Date();
-    $('meta').textContent = (net ? 'Network: ' + net + ' · ' : 'Network not chosen · ') + d.toLocaleString('en-GB', { timeZone: 'Africa/Khartoum' }) + ' (Sudan time)' + (extra || '');
+    $('meta').textContent = (net ? T('Network: ', 'الشبكة: ') + netName() + ' · ' : T('Network not chosen · ', 'الشبكة ما اتختارت · ')) + d.toLocaleString('en-GB', { timeZone: 'Africa/Khartoum' }) + T(' (Sudan time)', ' (بتوقيت السودان)') + (extra || '');
   }
   function check(url) {
     var t0 = Date.now(), ctl = window.AbortController ? new AbortController() : null;
@@ -84,21 +120,24 @@
       .catch(function () { clearTimeout(timer); return { ok: false, ms: Date.now() - t0 }; });
   }
   function run() {
-    var state = TARGETS.map(function () { return { k: 'wait', t: 'Checking…' }; });
-    renderList(state); $('go').disabled = true; $('go').textContent = 'Checking…'; $('sum').style.display = 'none';
+    var state = TARGETS.map(function () { return { k: 'wait' }; });
+    done = null; renderList(state); $('go').disabled = true; $('go').textContent = T('Checking…', 'بيفحص…'); $('sum').style.display = 'none';
     Promise.all(TARGETS.map(function (t, i) {
       return check(t.url).then(function (r) {
-        state[i] = r.ok ? { k: 'ok', t: '✓ Works · ' + (r.ms / 1000).toFixed(1) + ' s' } : { k: 'bad', t: '✗ Blocked / no reply' };
+        state[i] = r.ok ? { k: 'ok', ms: r.ms } : { k: 'bad' };
         renderList(state); return r.ok;
       });
     })).then(function (res) {
-      var n = res.filter(Boolean).length;
-      $('sumtext').textContent = n === res.length ? 'All Hakeem addresses work on this network ✓' : (res.length - n) + ' of ' + res.length + ' addresses do not open on this network';
-      $('sum').style.display = 'block'; $('go').disabled = false; $('go').textContent = 'Check again'; stamp();
+      done = res; summary();
+      $('sum').style.display = 'block'; $('go').disabled = false; $('go').textContent = T('Check again', 'افحص تاني'); stamp();
     });
   }
-  renderNets(); renderList([]); stamp();
+  function goLabel() { if (!$('go').disabled) $('go').textContent = done ? T('Check again', 'افحص تاني') : T('Check now', 'افحص هسه'); }
+  renderNets(); renderList([]); stamp(); goLabel();
   $('go').onclick = run;
+  // The language button redraws the words in the other language.
+  document.addEventListener('hk-lang', function () { renderNets(); renderList(last); summary(); stamp(); goLabel(); });
 </script>
+<script src="assets/lang.js"></script>
 </body>
 </html>

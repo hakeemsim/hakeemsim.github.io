@@ -17,3 +17,9 @@ details p { color:var(--muted); margin:8px 0 0; }
 .btn { display:inline-block; padding:12px 20px; border-radius:12px; background:var(--ember); color:#fff; text-decoration:none; font-weight:600; }
 footer { padding:30px 20px 40px; color:var(--muted); font-size:14px; border-top:1px solid var(--line); margin-top:30px; }
 footer a { color:var(--muted); }
+/* Arabic and English (owner, 2026-12-30): one copy of the text for each language, shown by the page's language. */
+html[lang="ar"] .t-en, html[lang="en"] .t-ar { display:none !important; }
+html[lang="ar"] body { font-family:'Readex Pro', system-ui, sans-serif; }
+html[dir="rtl"] ul { padding-left:0; padding-right:20px; }
+header { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.lang-btn { font:inherit; font-size:14px; font-weight:600; padding:7px 14px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer; }

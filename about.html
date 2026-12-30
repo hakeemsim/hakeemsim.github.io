@@ -1,7 +1,16 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-title-en="About & Methodology · Hakeem" data-title-ar="عن حكيم وطريقة العمل">
 <head>
 <meta charset="utf-8">
+<script>
+  // Language: ?lang= wins, then the visitor's saved choice, then the device language (the same as the home page).
+  (function () {
+    var h = document.documentElement, q = location.search.match(/[?&]lang=(ar|en)/), l = q ? q[1] : null;
+    try { l = l || localStorage.getItem('hk_lang'); } catch (e) { }
+    if (!l) l = /^ar\b/i.test((navigator.languages && navigator.languages[0]) || navigator.language || '') ? 'ar' : 'en';
+    h.lang = l; h.dir = l === 'ar' ? 'rtl' : 'ltr';
+  })();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>About &amp; Methodology · Hakeem</title>
 <link rel="canonical" href="https://hakeemsim.com/about">
@@ -17,12 +26,14 @@
 <meta property="og:image:alt" content="Hakeem: clinical case simulator for medical students">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/page.css">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "AboutPage", "name": "About & Methodology", "url": "https://hakeemsim.com/about", "isPartOf": {"@type": "WebSite", "name": "Hakeem", "url": "https://hakeemsim.com/"}, "author": {"@type": "Person", "name": "Hago Azhari Elsheikh", "sameAs": "https://orcid.org/0009-0005-8776-4656"}, "citation": "https://doi.org/10.5281/zenodo.24301376"}</script>
 </head>
 <body>
-<header><a class="brand" href="./"><img src="assets/icon-192.png" alt=""> HAKEEM</a></header>
-<main>
+<header><a class="brand" href="./"><img src="assets/icon-192.png" alt=""> HAKEEM</a><button class="lang-btn" id="lang" type="button" aria-label="Language / اللغة"><span class="t-en">العربية</span><span class="t-ar">English</span></button></header>
+<main class="t-en">
 <h1>About Hakeem</h1>
 <p class="muted">Last updated: 16 November 2026</p>
 
@@ -110,6 +121,76 @@ case in the next content update.</p>
 
 <p><a href="https://wa.me/249910981837">Report a medical error on WhatsApp</a></p>
 </main>
-<footer><a href="help.html">Help</a> · <a href="about.html">About</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></footer>
+<main class="t-ar">
+<h1>عن حكيم</h1>
+<p class="muted">آخر تحديث: 16 نوفمبر 2026</p>
+
+<h2>حكيم شنو</h2>
+<p>حكيم محاكي تعليمي للحالات السريرية لطلاب الطب وأطباء الامتياز والأطباء. في كل حالة بتأخذ التاريخ المرضي، وتفحص، وتثبّت المريض، وتطلب الفحوصات، وتعالج، وتشخّص، وبعدها بتشوف تفصيل بالنقاط لكل قرار مع مقالة مراجعة.</p>
+<h2>منو البيدير حكيم</h2>
+<p>حكيم بيطوّرو ويديرو هجو أزهري الشيخ، السودان. الموقع: hakeemsim.com. للتواصل: واتساب <span dir="ltr">+249 91 098 1837</span>.</p>
+<h2>الهدف التعليمي</h2>
+<ul>
+<li>التمرين على التفكير السريري وإدارة الطوارئ مع مرضى افتراضيين.</li>
+<li>المراجعة بمقالة قصيرة لكل حالة، وامتحانات بزمن في خمسة مستويات.</li>
+<li>التحضير لامتحانات الترخيص والتخصص بأسئلة بنفس أسلوب الامتحانات السابقة.</li>
+</ul>
+<h2>لمنو حكيم</h2>
+<p>طلاب الطب، وأطباء الامتياز، والنواب، والأطباء الممارسين. حكيم ما معمول للمرضى ولا لعامة الناس، وما موجّه للأطفال.</p>
+<h2>حالة المراجعة الطبية</h2>
+<p>الحالات والمقالات كتبها فريق حكيم من تقارير حالات منشورة. لسه ما راجعتها لجنة أطباء مستقلة. لحدي ما الحالة تتراجع، اعتبر خطوات العلاج والنقاط فيها مادة تعليمية، وما إرشادات سريرية. الحالات المراجعة بتتعلّم في التطبيق.</p>
+<h2>تنبيه طبي</h2>
+<p>حكيم للتعليم بس. ما جهاز طبي، وما بيتستعمل لتشخيص أو علاج مرضى حقيقيين أو لاتخاذ قرارات عنهم. اتّبع دايمًا الإرشادات المحلية ودليل الأدوية عندك ونصيحة الأطباء الأكبر منك.</p>
+<h2>الإعلانات والتمويل</h2>
+<p>حكيم ما فيهو إعلانات وما عندو رعاة. المحتوى ما بتأثر عليهو أي شركة. بعض المحتوى محتاج كود اشتراك.</p>
+
+<h1 id="ar-methodology" style="margin-top:40px">طريقة العمل والمصادر</h1>
+
+<h2>1. الحالات جايّة من وين</h2>
+<p>كل حالة مأخوذة ومعدّلة من تقرير حالة منشور ومتاح للجميع في PubMed Central، برخصة CC BY أو CC BY 4.0. المرجع كامل (المؤلفين، والمجلة، والسنة، ورقم PMC، ورابط DOI) موجود في المقالة المربوطة بكل حالة، والبتفتح من نتيجة الحالة ومن تبويب المقالات.</p>
+<p>التقارير المرشّحة وبعض الصور لقيناها عن طريق مجموعة بيانات MultiCaRe (برخصة CC0 1.0):</p>
+<ul class="refs" dir="ltr" style="text-align:left">
+<li>Nievas Offidani M. (2025). MultiCaRe: an open-source clinical case dataset for medical image classification
+and multimodal AI applications (version 3) [Data set]. Zenodo.
+<a href="https://doi.org/10.5281/zenodo.10079369" target="_blank" rel="noopener">doi:10.5281/zenodo.10079369</a></li>
+<li>Nievas Offidani M, Roffet F, Gonz&aacute;lez Galtier MC, Massiris M, Delrieux C. (2025). An open-source
+clinical case dataset for medical image classification and multimodal AI applications. Data, 10(8), 123.
+<a href="https://doi.org/10.3390/data10080123" target="_blank" rel="noopener">doi:10.3390/data10080123</a></li>
+</ul>
+<h2>2. شنو الجاي من التقرير، وشنو البنضيفو نحن</h2>
+<ul>
+<li><b>من التقرير:</b> شكوى المريض، والتاريخ المرضي، والعلامات المهمة، ونتائج الفحوصات، والتشخيص النهائي.</li>
+<li><b>من فريق حكيم:</b> تغيّر العلامات الحيوية وتوقيتها، وقوائم الإجراءات والفحوصات والأدوية الممكنة (ومعاها الخيارات الغلط)، والتشخيصات التفريقية، والنقاط، والتلميحات، ونص الشرح في المقالات.</li>
+</ul>
+<p>الصور جايّة من نفس التقرير المتاح للجميع، إلا لو قلنا غير كده.</p>
+<h2>3. نقاط الحالة بتتحسب كيف</h2>
+<ul>
+<li>كل إجراء مفيد (فحص، أو تثبيت، أو فحص مطلوب، أو دواء صحيح، أو كلام مع المريض وأهلو، أو تسليم) بيديك نقاط؛ والفحوصات البدون داعي، والأدوية الغلط أو الضارة، والتشخيصات الغلط بتنقّص نقاط.</li>
+<li>النتيجة هي نسبة النقاط السريرية الجبتها من نقاط الحالة، يعني الشغل الكامل والحريص بيوصل 100%. السرعة ما بتغيّر النتيجة السريرية؛ بتديك بس نقاط خبرة إضافية.</li>
+<li>شاشة النتيجة بتعرض كل قرار مع نقاطو، والإجراءات المهمة الفاتتك، والخيارات الغلط.</li>
+</ul>
+<h2>4. الصعوبة والمستويات</h2>
+<ul>
+<li>كل حالة ليها مستوى تدريب: طالب، أو امتياز، أو نائب، أو زميل، أو استشاري.</li>
+<li>قبل الحالة بتختار: سهل (خيارات غلط أقل، وتلميحات، و4 محاولات للتشخيص)، أو متوسط (الحالة زي ما مكتوبة، و3 محاولات)، أو صعب (تشخيصات متشابهة، والخيارات الغلط بتكلّف أكتر، ومحاولتين). النتيجة من نفس الدرجة الكاملة في كل مستوى صعوبة.</li>
+<li>الامتحانات بزمن (50 سؤال، خمسة مستويات) مبنية من الحالات والمقالات؛ وحوالي 10% منها أسئلة تحدّي من حالات أصعب.</li>
+</ul>
+<h2>5. الحدود</h2>
+<ul>
+<li>الحالات مبسّطة للتعليم وبتتبع مريض واحد منشور؛ والمرضى الحقيقيين بيختلفو.</li>
+<li>العلاج ممكن يختلف عن الإرشادات المحلية عندك وعن الأدوية المتوفرة. راجع الجرعات في دليل الأدوية.</li>
+<li>الحالات النادرة والغريبة أكتر في تقارير الحالات المنشورة من الواقع.</li>
+</ul>
+<h2>6. الوصف التقني</h2>
+<p>طريقة العمل كاملة منشورة في ورقة تقنية مفتوحة: <span dir="ltr">Elsheikh, H. A. (2026). Hakeem: An Interactive
+Clinical Case Simulator Built from Open-Access Case Reports. Technical Description v1.0. Zenodo.
+<a href="https://doi.org/10.5281/zenodo.24301376" target="_blank" rel="noopener">doi:10.5281/zenodo.24301376</a></span></p>
+<h2>7. التصحيحات</h2>
+<p>لو لقيت خطأ طبي، بلّغنا مع اسم الحالة. بنراجع كل بلاغ وبنصحّح الحالة في تحديث المحتوى الجاي.</p>
+
+<p><a href="https://wa.me/249910981837">بلّغ عن خطأ طبي في واتساب</a></p>
+</main>
+<footer><a href="help.html"><span class="t-en">Help</span><span class="t-ar">المساعدة</span></a> · <a href="about.html"><span class="t-en">About</span><span class="t-ar">عن حكيم</span></a> · <a href="privacy.html"><span class="t-en">Privacy</span><span class="t-ar">الخصوصية</span></a> · <a href="terms.html"><span class="t-en">Terms</span><span class="t-ar">الشروط</span></a></footer>
+<script src="assets/lang.js"></script>
 </body>
 </html>
