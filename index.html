@@ -1,0 +1,1374 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>
+  // Language: ?lang= wins, then the visitor's saved choice, then the device language (Arabic devices get Arabic).
+  (function () {
+    var h = document.documentElement, q = location.search.match(/[?&]lang=(ar|en)/), l = q ? q[1] : null;
+    if (!l && /^\/ar(\/|$)/.test(location.pathname)) l = 'ar'; // the Arabic copy of the site (owner, 2026-12-31)
+    try { l = l || localStorage.getItem('hk_lang'); } catch (e) { }
+    if (!l) l = /^ar\b/i.test((navigator.languages && navigator.languages[0]) || navigator.language || '') ? 'ar' : 'en';
+    h.lang = l; h.dir = l === 'ar' ? 'rtl' : 'ltr';
+  })();
+</script>
+
+<script>
+  // Opened from the Hakeem app (kept for this visit). ?app=1 hides APK downloads; ?app=2 keeps them (owner, 2026-12-30).
+  // ?app=1 = Google Play build: no prices or purchase either (Google Play policy).
+  // ?app=2 = direct-download build: plans and subscription stay (owner, 2026-11-30).
+  (function () {
+    var m = location.search.match(/[?&]app=([12])(&|$)/), a = m ? m[1] : null, c = document.documentElement.classList;
+    try { if (a) sessionStorage.setItem('hk_app', a); a = sessionStorage.getItem('hk_app') || a; } catch (e) { }
+    if (a === '1') c.add('in-app'); else if (a === '2') c.add('in-app-direct');
+  })();
+</script>
+<style>
+  /* Downloads stay visible when the page is opened from the direct-download app (?app=2, owner 2026-12-30: "كلمة
+     داونلود ما ظاهرة في اي مكان"); only the Google Play build (?app=1) hides them. */
+  .in-app #download, .in-app a[href^="/download"], .in-app a[href$=".apk"], .in-app a[href="#download"], .in-app a[href^="install"], .in-app .dl-only { display:none !important; }
+  /* No prices or purchase flow inside the app (Google Play payments policy). */
+  .in-app #pricing, .in-app .buy-only, .in-app #sub-modal { display:none !important; }
+  /* Shown only when the server says subscriptions are configured (/api/sub/plans ready). */
+  html:not(.sub-on) #pricing, html:not(.sub-on) .buy-only { display:none; }
+</style>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title data-ar="حكيم: محاكي الحالات السريرية وامتحانات المجلس الطبي السوداني لطلاب الطب">Hakeem: Clinical Case Simulator and Sudan Medical Council Past Exams | حكيم</title>
+<link rel="canonical" href="https://hakeemsim.com/" data-ar="https://hakeemsim.com/ar/">
+<link rel="alternate" hreflang="en" href="https://hakeemsim.com/">
+<link rel="alternate" hreflang="ar" href="https://hakeemsim.com/ar/">
+<link rel="alternate" hreflang="x-default" href="https://hakeemsim.com/">
+<meta name="description" content="Hakeem is an Android app for medical students and doctors in Sudan: 1,239 interactive clinical cases in 11 specialties, and Sudan Medical Council past exams (internship exam 2024 to 2026) with spaced review of your weak points." data-ar="حكيم تطبيق أندرويد لطلاب الطب والأطباء في السودان: 1,239 حالة سريرية تفاعلية في 11 تخصصًا، وامتحانات المجلس الطبي السوداني السابقة (امتحان الامتياز 2024 إلى 2026) مع مراجعة نقاط ضعفك.">
+<meta name="theme-color" content="#FAF7F4">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Hakeem">
+<meta property="og:url" content="https://hakeemsim.com/" data-ar="https://hakeemsim.com/ar/">
+<meta property="og:title" content="Hakeem: Clinical Case Simulator for Medical Students (Android)" data-ar="حكيم: محاكي حالات سريرية لطلاب الطب (أندرويد)">
+<meta property="og:description" content="1,239 interactive clinical cases across 11 specialties, with an article for every case and Dr. Hakeem's voice. Practise real decisions, get instant feedback." data-ar="1,239 حالة سريرية تفاعلية في 11 تخصصًا، مع مقالة لكل حالة وامتحانات المجلس الطبي السوداني السابقة.">
+<meta property="og:image" content="https://hakeemsim.github.io/assets/og-share.jpg?v=1239">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hakeem: clinical case simulator for medical students">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://hakeemsim.github.io/assets/og-share.jpg?v=1239">
+<script>
+  (function () { var t = null; try { t = localStorage.getItem('hk_theme'); } catch (e) { }
+    var light = t ? t === 'light' : !(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); // the phone's setting when nothing is saved (owner, 2026-12-31)
+    document.documentElement.classList.add(light ? 'light' : 'dark'); })();
+</script>
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root, html.dark {
+    color-scheme: dark;
+    --bg:#141110; --bg2:#1A1614; --card:#1E1A18; --line:#302926;
+    --ink:#FAF7F5; --muted:#A8A29E; --ember:#E86A53; --amber:#FDBA74; --rose:#B83B28; --blue:#F59E0B;
+    --soft:rgba(250,247,245,.07); --soft2:rgba(250,247,245,.16); --nav:rgba(20,17,16,.72); --lead:#D6D3D1; --sub:#FDBA74;
+    --hero-a:rgba(232,106,83,.22); --hero-b:rgba(124,36,24,.30); --hero-top:#1E1715; --hero-mid:#161211; --grid:rgba(250,247,245,.05);
+    --word-a:#FDBA74; --word-b:#E86A53; --word-c:#B83B28; --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.25); --fine:#8A847F;
+    --pri:#E86A53; --pri-d:#B83B28; --tint:#331F1B; --tint-ink:#FDBA74; --accent:#F59E0B;
+  }
+  html.light {
+    color-scheme: light;
+    --bg:#FAF7F4; --bg2:#F4EEE9; --card:#FFFFFF; --line:#EBE3DC;
+    --ink:#1C1917; --muted:#57534E; --ember:#B83B28; --amber:#9A2E1E; --rose:#8E291B; --blue:#1E293B;
+    --soft:rgba(28,25,23,.07); --soft2:rgba(28,25,23,.14); --nav:rgba(250,247,244,.78); --lead:#44403C; --sub:#9A2E1E;
+    --hero-a:rgba(184,59,40,.16); --hero-b:rgba(142,41,27,.09); --hero-top:#FCEEEB; --hero-mid:#FAF7F4; --grid:rgba(28,25,23,.045);
+    --word-a:#C9492F; --word-b:#B83B28; --word-c:#8E291B; --shadow:0 1px 2px rgba(28,25,23,.04),0 10px 30px rgba(28,25,23,.06); --fine:#78716C;
+    --pri:#B83B28; --pri-d:#8E291B; --tint:#FCEEEB; --tint-ink:#9A2E1E; --accent:#1E293B;
+  }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.65 "Readex Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  a { color:inherit; }
+  .wrap { max-width:1080px; margin:0 auto; padding:0 20px; }
+  h1, h2, h3, .brand { font-family:"Readex Pro", system-ui, sans-serif; }
+  .glow-text { background:linear-gradient(180deg,var(--word-a) 0%,var(--word-b) 45%,var(--word-c) 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+
+  /* nav */
+  nav { position:sticky; top:0; z-index:10; backdrop-filter:blur(12px); background:var(--nav); border-bottom:1px solid var(--soft); }
+  nav .wrap { display:flex; align-items:center; justify-content:space-between; height:62px; }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:600; letter-spacing:.16em; font-size:20px; text-decoration:none; }
+  .brand img { width:34px; height:34px; border-radius:9px; }
+  nav .links { display:flex; gap:22px; align-items:center; font-size:15px; color:var(--muted); }
+  nav .links a { text-decoration:none; } nav .links a:hover { color:var(--ink); }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; text-decoration:none; font-weight:600; border-radius:14px;
+         padding:13px 22px; transition:transform .15s, box-shadow .15s; }
+  .btn:hover { transform:translateY(-1px); }
+  .btn-primary { background:linear-gradient(90deg,#ff8a3d,#ff4d5e); color:#fff; box-shadow:0 8px 28px rgba(255,90,60,.35); }
+  .btn-ghost { border:1px solid var(--soft2); color:var(--ink); background:var(--card); }
+  .btn-sm { padding:8px 14px; border-radius:11px; font-size:14px; }
+
+  .theme-btn { width:40px; height:40px; border-radius:12px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer;
+               background:var(--card); border:1px solid var(--soft2); color:var(--ink); }
+  .theme-btn svg { width:19px; height:19px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  html.dark .i-sun, html.light .i-moon { display:none; }
+  :focus-visible { outline:2px solid var(--ember); outline-offset:2px; }
+  body { transition: background-color .25s, color .25s; }
+
+  /* hero */
+  .hero { position:relative; overflow:hidden;
+          background:
+            radial-gradient(ellipse 60% 50% at 100% 0%, var(--hero-a), transparent 70%),
+            radial-gradient(ellipse 50% 45% at 0% 100%, var(--hero-b), transparent 70%),
+            linear-gradient(var(--grid) 1px, transparent 1px) 0 0/28px 28px,
+            linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0/28px 28px,
+            linear-gradient(180deg,var(--hero-top) 0%,var(--hero-mid) 60%,var(--bg) 100%); }
+  .hero .ecg { position:absolute; left:0; right:0; top:46%; width:100%; height:120px; opacity:.55; }
+  .hero .ecg path { fill:none; stroke-width:2.2; stroke-linejoin:round; }
+  .hero::after { content:""; position:absolute; left:0; right:0; bottom:0; height:120px; background:linear-gradient(180deg,transparent,var(--bg)); }
+  .hero .wrap { position:relative; z-index:1; display:grid; grid-template-columns:1.1fr .9fr; gap:30px; align-items:center; padding-top:70px; padding-bottom:90px; }
+  .eyebrow { display:inline-block; font-size:13px; letter-spacing:.2em; text-transform:uppercase; color:var(--amber); border:1px solid var(--line);
+             padding:6px 12px; border-radius:999px; background:rgba(255,122,61,.08); }
+  .hero h1 { font-size:clamp(44px, 7vw, 76px); line-height:1; margin:18px 0 6px; letter-spacing:.12em; font-weight:600;
+             filter:drop-shadow(0 0 18px rgba(255,110,50,.45)); }
+  .hero .sub { font-family:"Readex Pro"; font-weight:300; letter-spacing:.35em; text-transform:uppercase; color:var(--sub); font-size:14px; margin:0 0 22px; }
+  .hero p.lead { font-size:18px; color:var(--lead); max-width:520px; margin:0 0 28px; }
+  .cta { display:flex; flex-wrap:wrap; gap:12px; }
+  .note { font-size:13px; color:var(--muted); margin-top:14px; }
+  .heart-art { justify-self:center; width:min(380px, 80vw); animation:beat 3s ease-in-out infinite; filter:drop-shadow(0 0 30px rgba(255,100,40,.45)); }
+  @keyframes beat { 0%,70%,100%{transform:scale(1)} 76%{transform:scale(1.06)} 82%{transform:scale(.99)} 88%{transform:scale(1.03)} }
+  @media (prefers-reduced-motion: reduce) { .heart-art { animation:none; } }
+
+  section { padding:70px 0; }
+  .section-title { text-align:center; margin-bottom:40px; }
+  .section-title h2 { font-size:clamp(28px, 4vw, 38px); margin:0 0 8px; font-weight:600; }
+  .section-title p { color:var(--muted); margin:0 auto; max-width:620px; }
+
+  /* stats */
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-top:-50px; position:relative; z-index:2; }
+  .stat { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:20px; text-align:center; box-shadow:var(--shadow); }
+  .stat b { display:block; font-family:"Readex Pro"; font-size:34px; font-weight:600; }
+  .stat span { color:var(--muted); font-size:14px; }
+
+  /* steps */
+  .steps { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; counter-reset:s; }
+  .step { background:linear-gradient(180deg,var(--card),var(--bg2)); border:1px solid var(--soft); border-radius:18px; padding:22px; position:relative; box-shadow:var(--shadow); }
+  .step::before { counter-increment:s; content:counter(s); position:absolute; top:16px; right:18px; font-family:"Readex Pro"; font-size:30px; font-weight:700; color:rgba(255,122,61,.25); }
+  .step .ic { font-size:26px; } .step h3 { margin:10px 0 6px; font-size:18px; font-weight:600; } .step p { margin:0; color:var(--muted); font-size:14.5px; }
+
+  /* specialties */
+  .chips { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; }
+  .chip { background:var(--card); box-shadow:var(--shadow); border:1px solid var(--soft); border-radius:999px; padding:9px 16px; font-size:15px; }
+  .chip small { color:var(--amber); margin-left:6px; font-weight:600; }
+
+  /* features */
+  .features { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  .feature { background:var(--card); border:1px solid var(--soft); border-radius:18px; padding:22px; box-shadow:var(--shadow); }
+  .feature h3 { margin:8px 0 6px; font-size:17px; font-weight:600; } .feature p { margin:0; color:var(--muted); font-size:14.5px; }
+
+  /* characters: Dr. Hakeem (fictional) */
+  .hero-art { position:relative; justify-self:center; width:min(420px, 86vw); aspect-ratio:1/1.05; }
+  .hero-art .heart-art { position:absolute; left:0; top:4%; width:72%; }
+  .hero-art .hero-char { position:absolute; right:2%; bottom:0; height:100%; width:auto; filter:drop-shadow(0 18px 24px rgba(26,20,48,.22)); }
+  .hero-art::after { content:""; position:absolute; right:6%; bottom:-6px; width:46%; height:22px; border-radius:50%; background:radial-gradient(closest-side, rgba(26,20,48,.18), transparent); }
+  html.dark .hero-art::after { background:radial-gradient(closest-side, rgba(0,0,0,.45), transparent); }
+  .team { display:grid; grid-template-columns:repeat(2,1fr); gap:18px; max-width:900px; margin:0 auto; }
+  .member { display:grid; grid-template-columns:150px 1fr; gap:18px; align-items:end; background:linear-gradient(180deg,var(--card),var(--bg2));
+            border:1px solid var(--line); border-radius:22px; padding:22px 22px 0 14px; box-shadow:var(--shadow); overflow:hidden; }
+  .member img { width:100%; height:auto; max-height:300px; object-fit:contain; object-position:bottom; display:block; }
+  .member .bio { padding-bottom:22px; align-self:center; }
+  .member h3 { margin:0 0 2px; font-size:21px; font-weight:600; }
+  .member .role { display:inline-block; font-size:12.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--amber); margin-bottom:8px; }
+  .member p { margin:0; color:var(--muted); font-size:14.5px; }
+  .team-note { text-align:center; color:var(--fine); font-size:13px; margin:18px 0 0; }
+  .download .dl-art { display:flex; align-items:flex-end; justify-content:center; gap:16px; }
+  .download .dl-char { height:150px; width:auto; border-radius:0; box-shadow:none; filter:drop-shadow(0 10px 16px rgba(26,20,48,.2)); }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-char { animation:rise .7s ease-out both; }
+    @keyframes rise { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
+  }
+
+  /* help */
+  .faq { max-width:760px; margin:0 auto; display:grid; gap:10px; }
+  .faq details { background:var(--card); border:1px solid var(--soft); border-radius:16px; padding:16px 20px; box-shadow:var(--shadow); }
+  .faq summary { cursor:pointer; font-weight:600; list-style:none; }
+  .faq summary::-webkit-details-marker { display:none; }
+  .faq summary::after { content:"+"; float:right; color:var(--ember); font-weight:700; }
+  .faq details[open] summary::after { content:"\2212"; }
+  .faq p { margin:10px 0 0; color:var(--muted); font-size:15px; }
+  .help-cta { text-align:center; margin-top:24px; }
+
+  /* download */
+  .download { text-align:center; background:radial-gradient(ellipse at 50% 0%, rgba(255,90,60,.18), transparent 60%); }
+  .download img { width:96px; height:96px; border-radius:22px; box-shadow:0 10px 30px rgba(0,0,0,.4); }
+
+  footer { border-top:1px solid var(--soft); padding:30px 0 40px; color:var(--muted); font-size:14px; }
+  footer .wrap { display:flex; flex-wrap:wrap; gap:16px; justify-content:space-between; align-items:center; }
+  .disclaimer { font-size:12.5px; color:var(--fine); max-width:640px; }
+
+  @media (max-width: 860px) {
+    .hero .wrap { grid-template-columns:1fr; text-align:center; padding-top:40px; }
+    .hero p.lead { margin-left:auto; margin-right:auto; } .cta { justify-content:center; }
+    .heart-art { grid-row:1; width:min(260px, 70vw); }
+    .hero-art { grid-row:1; width:min(300px, 78vw); }
+    .hero-art .heart-art { width:72%; }
+    .team { grid-template-columns:1fr; }
+    .member { grid-template-columns:110px 1fr; }
+    .hero .ecg { top:150px; }
+    .stats, .steps { grid-template-columns:repeat(2,1fr); }
+    .features { grid-template-columns:1fr; }
+    nav .links a:not(.btn) { display:none; }
+  }
+
+  /* free trial access code */
+  .trial-bar { display:none; margin:14px 0 0; }
+  .trial-on .trial-bar { display:block; }
+  .trial-modal { position:fixed; inset:0; z-index:50; display:none; align-items:center; justify-content:center; padding:16px; background:rgba(10,8,24,.6); }
+  .trial-modal.open { display:flex; }
+  .trial-box { width:100%; max-width:420px; background:var(--card); color:var(--ink); border:1px solid var(--soft2); border-radius:20px; padding:24px; box-shadow:0 20px 60px rgba(0,0,0,.35); position:relative; }
+  .trial-box h3 { margin:0 0 6px; font-size:22px; }
+  .trial-box p { margin:0 0 14px; color:var(--muted); font-size:14px; }
+  .trial-box input { width:100%; font:inherit; font-size:16px; padding:12px 14px; border-radius:12px; border:1px solid var(--soft2); background:var(--bg); color:var(--ink); margin:0 0 12px; }
+  .trial-box .btn { width:100%; padding:13px 18px; border:0; cursor:pointer; font:inherit; font-weight:600; }
+  .trial-box .x { position:absolute; top:10px; right:12px; background:none; border:0; font-size:24px; color:var(--muted); cursor:pointer; }
+  .trial-msg { min-height:20px; font-size:14px; margin:4px 0 0; }
+  .trial-msg.err { color:var(--rose); } .trial-msg.ok { color:#16a34a; }
+  .trial-key { font-family:ui-monospace,Consolas,monospace; font-size:18px; font-weight:700; text-align:center; padding:14px; border-radius:12px; background:var(--bg2); border:1px dashed var(--ember); word-break:break-all; margin:0 0 12px; user-select:all; }
+  .trial-step { display:none; } .trial-step.on { display:block; }
+  .trial-fine { font-size:12px !important; margin:12px 0 0 !important; }
+  .sub-google { display:flex; justify-content:center; min-height:44px; margin:4px 0 0; }
+  .sub-google[hidden], .sub-or[hidden] { display:none; }
+  .sub-or { display:flex; align-items:center; gap:10px; color:var(--muted); font-size:13px; margin:14px 0 12px; }
+  .sub-or::before, .sub-or::after { content:""; flex:1; height:1px; background:var(--line); }
+
+  /* paid plans and the subscription flow (site-worker/sub.js) */
+  .plans { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; max-width:760px; margin:0 auto; }
+  .plan { background:var(--card); border:1px solid var(--soft2); border-radius:20px; padding:26px 22px; box-shadow:var(--shadow); position:relative; display:flex; flex-direction:column; }
+  .plan.best { border:2px solid var(--ember); }
+  .plan .tag { position:absolute; top:-12px; right:18px; background:linear-gradient(90deg,#ff8a3d,#ff4d5e); color:#fff; font-size:12.5px; font-weight:700; padding:4px 10px; border-radius:999px; }
+  .plan h3 { margin:0 0 4px; font-size:20px; }
+  .plan .price { font-size:32px; font-weight:700; margin:8px 0 0; } .plan .price small { font-size:15px; color:var(--muted); font-weight:500; }
+  .plan .per { color:var(--muted); font-size:14px; margin:2px 0 14px; min-height:20px; }
+  .plan ul { list-style:none; padding:0; margin:0 0 18px; color:var(--muted); font-size:14.5px; flex:1; }
+  .plan li { padding:4px 0 4px 24px; position:relative; } .plan li::before { content:"\2713"; position:absolute; left:0; color:var(--ember); font-weight:700; }
+  .plan .btn { width:100%; justify-content:center; border:0; cursor:pointer; font:inherit; font-weight:600; }
+  .plan .btn-ghost { border:1px solid var(--soft2); }
+  .pay-note { text-align:center; color:var(--muted); font-size:13.5px; margin:18px auto 0; max-width:620px; }
+  .inv { background:var(--bg2); border:1px solid var(--soft2); border-radius:14px; padding:12px 14px; margin:0 0 12px; font-size:14px; }
+  .inv-row { display:flex; justify-content:space-between; gap:10px; padding:4px 0; align-items:center; }
+  .inv-row > span { color:var(--muted); } .inv-row b { text-align:right; word-break:break-word; }
+  .inv-row button { background:none; border:1px solid var(--soft2); color:var(--ink); border-radius:8px; padding:2px 8px; font:inherit; font-size:12px; cursor:pointer; margin-left:6px; }
+  .inv h4 { margin:0 0 6px; font-size:14px; }
+  .must { border:2px solid var(--ember); border-radius:14px; padding:10px 12px; margin:0 0 12px; font-size:13.5px; }
+  .must b.ar { display:block; font-size:18px; margin:6px 0; text-align:center; }
+  .sub-file { width:100%; font:inherit; font-size:14px; padding:10px; border:1px dashed var(--soft2); border-radius:12px; background:var(--bg); color:var(--ink); margin:0 0 12px; }
+  #sub-modal .trial-box { max-height:calc(100vh - 32px); overflow:auto; }
+  /* Phone browsers (owner, 2026-12-30): 100vh is taller than the visible area under the address and tool bars, so
+     the window's top and bottom were cut off. The visible height (dvh) keeps the whole window and its edges in view,
+     and scrolling inside the window does not move the page behind it. */
+  .trial-modal { height:100vh; height:100dvh; padding:max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); }
+  .trial-box { max-height:calc(100vh - 32px); max-height:calc(100dvh - 32px); overflow:auto; overscroll-behavior:contain; }
+  #sub-modal .trial-box { max-height:calc(100dvh - 32px); }
+  /* Hero: a big card with the live case count above the app's Home screen (owner, 2026-12-30). */
+  .hero-side { display:flex; flex-direction:column; align-items:center; gap:14px; justify-self:center; }
+  .count-card { width:min(340px,86vw); text-align:center; background:linear-gradient(135deg, var(--pri), color-mix(in srgb, var(--pri) 70%, #000)); color:#fff; border-radius:22px; padding:18px 16px 16px; box-shadow:0 18px 40px color-mix(in srgb, var(--pri) 35%, transparent); }
+  .count-card .count-big { display:block; font-family:"Readex Pro", system-ui, sans-serif; font-size:54px; line-height:1; font-weight:700; letter-spacing:-.02em; }
+  .count-card .count-line { display:block; font-size:19px; font-weight:600; margin-top:6px; }
+  .count-card small { display:block; font-size:13px; opacity:.85; margin-top:6px; }
+  /* The sticky bar: page text no longer shows in the gap above it, and a section opened from a link starts below it. */
+  section[id], header[id], [id="download"], [id="pricing"] { scroll-margin-top:84px; }
+  /* The trial and subscribe windows are in English only for now: they keep left-to-right text on the Arabic page. */
+  .trial-modal .trial-box { direction:ltr; text-align:left; }
+  .trial-modal .trial-box [lang="ar"] { direction:rtl; }
+  @media (max-width: 640px) { .plans { grid-template-columns:1fr; } }
+  /* ===== hk-redesign (2026-11-29) ===== */
+  /* hk-bento-last: the 7th feature closes the grid as a full-width card */
+  .features .feature:nth-child(7) { grid-column:1 / -1; display:grid; grid-template-columns:auto 1fr; column-gap:16px; align-items:center; }
+  .features .feature:nth-child(7) .ic { grid-row:span 2; }
+  .features .feature:nth-child(7) h3 { margin:0 0 2px; }
+  @media (max-width: 560px) { .features .feature:nth-child(7) { display:block; } .features .feature:nth-child(7) h3 { margin:12px 0 6px; } }
+  /* hk-ecg-stops: ECG trace in the theme colour */
+  .hero .ecg stop { stop-color:var(--pri) !important; }
+  .hero .ecg stop:nth-child(2), .hero .ecg stop:nth-child(3) { stop-opacity:.18; }
+  .hero .ecg { opacity:.45; }
+  body { -webkit-font-smoothing:antialiased; letter-spacing:-.005em; }
+  h2, h3 { letter-spacing:-.01em; }
+  ::selection { background:var(--tint); color:var(--tint-ink); }
+  :focus-visible { outline:2px solid var(--pri); outline-offset:3px; border-radius:10px; }
+  a, button, summary, .chip { cursor:pointer; }
+
+  /* glass navigation pill */
+  /* The strip around the pill is the page colour, so text scrolling under it no longer shows through (owner, 2026-12-30). */
+  nav { background:transparent; border-bottom:0; backdrop-filter:none; padding:10px 0 8px; transition:background-color .2s ease, box-shadow .2s ease; }
+  html.scrolled nav { background:var(--bg); box-shadow:0 10px 14px -12px rgba(0,0,0,.18); }
+  nav .wrap { height:58px; background:var(--nav); backdrop-filter:blur(14px) saturate(1.4); -webkit-backdrop-filter:blur(14px) saturate(1.4);
+              border:1px solid var(--soft); border-radius:18px; box-shadow:var(--shadow); padding:0 10px 0 14px; max-width:1060px; }
+  .brand span { color:var(--pri); }
+  nav .links a:not(.btn) { position:relative; padding:6px 2px; }
+  nav .links a:not(.btn)::after { content:""; position:absolute; left:0; right:0; bottom:0; height:2px; border-radius:2px; background:var(--pri);
+                                   transform:scaleX(0); transform-origin:left; transition:transform .25s ease; }
+  nav .links a:not(.btn):hover::after { transform:scaleX(1); }
+
+  /* buttons: terracotta with a soft sheen on hover */
+  .btn { min-height:46px; border-radius:14px; transition:transform .18s ease, box-shadow .18s ease, background-color .18s ease; }
+  .btn-sm { min-height:40px; border-radius:12px; }
+  .btn-primary { background:linear-gradient(135deg,var(--pri),var(--pri-d)); color:#fff; box-shadow:0 8px 24px color-mix(in srgb, var(--pri) 35%, transparent);
+                 position:relative; overflow:hidden; isolation:isolate; }
+  .btn-primary::after { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.28) 50%,transparent 70%);
+                        transform:translateX(-120%); transition:transform .7s ease; }
+  .btn-primary:hover::after { transform:translateX(120%); }
+  .btn-primary:hover { box-shadow:0 12px 30px color-mix(in srgb, var(--pri) 45%, transparent); }
+  .btn-ghost { background:var(--card); border:1px solid var(--line); }
+  .btn-ghost:hover { border-color:color-mix(in srgb, var(--pri) 45%, var(--line)); }
+  .btn:active { transform:scale(.98); }
+
+  /* hero: warm glow, fine dot grid, gradient wordmark */
+  .hero { background:
+            radial-gradient(ellipse 55% 45% at 85% 10%, var(--hero-a), transparent 70%),
+            radial-gradient(ellipse 45% 40% at 5% 90%, var(--hero-b), transparent 70%),
+            radial-gradient(circle at 1px 1px, var(--grid) 1px, transparent 0) 0 0/22px 22px,
+            linear-gradient(180deg,var(--hero-top) 0%,var(--hero-mid) 65%,var(--bg) 100%); }
+  .hero .wrap { padding-top:56px; }
+  .eyebrow { color:var(--tint-ink); background:var(--tint); border:1px solid color-mix(in srgb, var(--pri) 25%, transparent);
+             font-weight:700; letter-spacing:.14em; font-size:12px; }
+  .hero h1 { filter:none; letter-spacing:.1em; }
+  .glow-text { background:linear-gradient(180deg,var(--word-a),var(--word-b) 55%,var(--word-c)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .hero .sub { color:var(--muted); letter-spacing:.32em; }
+  .hero p.lead { font-size:18.5px; line-height:1.65; }
+  .heart-art { filter:drop-shadow(0 18px 40px color-mix(in srgb, var(--pri) 35%, transparent)); }
+  .hk-badge { display:inline-flex; align-items:center; gap:8px; margin:0 0 14px; padding:5px 12px 5px 6px; border-radius:999px; font-size:13px; font-weight:600;
+              background:var(--card); border:1px solid var(--line); box-shadow:var(--shadow); color:var(--ink); text-decoration:none; }
+  .hk-badge b { background:var(--pri); color:#fff; border-radius:999px; padding:2px 8px; font-size:11px; letter-spacing:.06em; }
+
+  /* stat cards */
+  .stat { border:1px solid var(--line); border-radius:20px; padding:22px 16px; transition:transform .25s ease, box-shadow .25s ease; }
+  .stat:hover { transform:translateY(-3px); }
+  .stat b { font-variant-numeric:tabular-nums; }
+
+  /* icon chips (steps, features) */
+  .ic { width:44px; height:44px; border-radius:13px; display:inline-flex; align-items:center; justify-content:center;
+        background:var(--tint); color:var(--pri); border:1px solid color-mix(in srgb, var(--pri) 18%, transparent); font-size:0; }
+  .hk-ic { width:22px; height:22px; }
+  .step { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:22px; transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+  .step::before { color:color-mix(in srgb, var(--pri) 22%, transparent); }
+  .step:hover, .feature:hover { transform:translateY(-4px); border-color:color-mix(in srgb, var(--pri) 35%, var(--line)); }
+
+  /* features as a bento grid */
+  .features { grid-template-columns:repeat(4,1fr); gap:14px; }
+  .feature { border:1px solid var(--line); border-radius:20px; padding:22px; transition:transform .25s ease, border-color .25s ease;
+             position:relative; overflow:hidden; }
+  .feature:nth-child(1), .feature:nth-child(6) { grid-column:span 2; background:
+      radial-gradient(ellipse 70% 80% at 100% 0%, color-mix(in srgb, var(--pri) 12%, transparent), transparent 70%), var(--card); }
+  .feature h3 { margin:12px 0 6px; }
+
+  /* specialties: two slow marquee rows (pause on hover / reduced motion) */
+  .hk-marquee { position:relative; overflow:hidden; -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);
+                mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent); padding:4px 0; }
+  .hk-marquee .chips { flex-wrap:nowrap; justify-content:flex-start; width:max-content; animation:hk-scroll 38s linear infinite; }
+  .hk-marquee.rev .chips { animation-direction:reverse; animation-duration:44s; }
+  .hk-marquee:hover .chips { animation-play-state:paused; }
+  @keyframes hk-scroll { to { transform:translateX(-50%); } }
+  .chip { border:1px solid var(--line); padding:10px 16px; font-weight:600; transition:border-color .2s ease, color .2s ease; }
+  .chip:hover { border-color:var(--pri); color:var(--pri); }
+  .chip small { color:var(--pri); background:var(--tint); border-radius:999px; padding:1px 8px; }
+
+  /* characters */
+  .member { border:1px solid var(--line); border-radius:24px; background:
+      radial-gradient(ellipse 80% 60% at 0% 100%, color-mix(in srgb, var(--pri) 10%, transparent), transparent 70%), var(--card); }
+  .member .role { color:var(--pri); font-weight:700; }
+
+  /* plans: highlighted 6-month card with a moving gradient border */
+  .plan { border-radius:22px; border:1px solid var(--line); transition:transform .25s ease; }
+  .plan:hover { transform:translateY(-4px); }
+  .plan.best { border:2px solid transparent; background:
+      linear-gradient(var(--card),var(--card)) padding-box,
+      conic-gradient(from var(--hk-angle, 0deg), var(--pri), #F59E0B, var(--pri-d), var(--pri)) border-box; }
+  .plan .tag { background:linear-gradient(135deg,var(--pri),var(--pri-d)); }
+  .plan li::before { color:var(--pri); }
+  @property --hk-angle { syntax:"<angle>"; initial-value:0deg; inherits:false; }
+  @media (prefers-reduced-motion: no-preference) { .plan.best { animation:hk-spin 6s linear infinite; } @keyframes hk-spin { to { --hk-angle:360deg; } } }
+
+  /* help, download, footer */
+  .faq details { border:1px solid var(--line); border-radius:18px; transition:border-color .2s ease; }
+  .faq details[open] { border-color:color-mix(in srgb, var(--pri) 40%, var(--line)); }
+  .faq summary::after { color:var(--pri); }
+  .download { background:radial-gradient(ellipse 60% 70% at 50% 0%, var(--hero-a), transparent 70%); }
+
+  /* narrow phones: brand, theme, Plans and Download fit on one line */
+  @media (max-width: 430px) { nav .links { gap:8px; } .brand { font-size:17px; letter-spacing:.12em; gap:8px; } .brand img { width:30px; height:30px; }
+                              .btn-sm { padding:8px 11px; font-size:13.5px; } }
+
+  /* voice: Dr. Hakeem's voice in cases and article stories */
+  .voice-grid { display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); gap:32px; align-items:center; }
+  .voice-art { position:relative; display:flex; justify-content:center; align-items:flex-end; min-height:300px; }
+  .voice-art::before { content:""; position:absolute; inset:12% 8% 0; border-radius:50%;
+                       background:radial-gradient(circle, color-mix(in srgb, var(--pri) 18%, transparent), transparent 68%); }
+  .voice-art img { position:relative; height:400px; width:auto; filter:drop-shadow(0 18px 28px rgba(0,0,0,.18)); }
+  .voice-badge { position:absolute; top:10%; right:6%; display:inline-flex; gap:6px; align-items:center; padding:8px 12px; border-radius:999px;
+                 background:var(--card); border:1px solid var(--line); font-weight:700; font-size:13px; color:var(--pri); box-shadow:0 8px 20px rgba(0,0,0,.08); }
+  .voice-eq { display:inline-flex; gap:2px; align-items:flex-end; height:14px; }
+  .voice-eq i { width:3px; border-radius:2px; background:var(--pri); height:40%; }
+  @media (prefers-reduced-motion: no-preference) {
+    .voice-eq i { animation:hk-eq 1s ease-in-out infinite; } .voice-eq i:nth-child(2) { animation-delay:-.3s; } .voice-eq i:nth-child(3) { animation-delay:-.6s; }
+    @keyframes hk-eq { 0%,100% { height:30%; } 50% { height:100%; } } }
+  .voice-cards { display:grid; gap:12px; }
+  .voice-card { display:flex; gap:14px; align-items:flex-start; border:1px solid var(--line); border-radius:18px; padding:16px 18px; background:var(--card); }
+  .voice-card .ic { flex:none; }
+  .voice-card h3 { margin:2px 0 4px; font-size:17px; font-weight:600; }
+  .voice-card p { margin:0; color:var(--muted); font-size:14.5px; }
+  .samples-title { margin:20px 0 10px; font-weight:600; font-size:15px; }
+  .samples { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .sample { display:flex; align-items:center; gap:12px; width:100%; border:1px solid var(--line); border-radius:14px; padding:10px 12px;
+            background:var(--card); cursor:pointer; font:inherit; color:var(--ink); text-align:left; transition:border-color .2s ease, transform .2s ease; }
+  .sample:hover { border-color:color-mix(in srgb, var(--pri) 45%, var(--line)); transform:translateY(-2px); }
+  .sample.playing { border-color:var(--pri); }
+  .sample .pp { flex:none; width:40px; height:40px; border-radius:50%; display:grid; place-items:center; color:#fff;
+                background:linear-gradient(135deg,var(--pri),var(--pri-d)); }
+  .sample .pp svg { width:16px; height:16px; fill:currentColor; }
+  .sample .meta { flex:1; min-width:0; }
+  .sample .meta b { display:block; font-size:14px; } .sample .meta small { color:var(--muted); font-size:12px; }
+  .sample .bar { display:block; height:3px; border-radius:3px; background:var(--line); margin-top:6px; overflow:hidden; }
+  .sample .bar i { display:block; height:100%; width:0; background:var(--pri); }
+  .voice-note { margin:12px 0 0; color:var(--muted); font-size:13px; }
+  @media (max-width: 860px) { .voice-grid { grid-template-columns:1fr; gap:18px; } .voice-art { min-height:0; } .voice-art img { height:260px; } }
+  @media (max-width: 480px) { .samples { grid-template-columns:1fr; } }
+
+  .faq-shot { display:block; width:min(260px,100%); height:auto; margin:12px auto; border-radius:18px; border:1px solid var(--line); box-shadow:0 8px 20px rgba(0,0,0,.12); }
+  .faq-steps { margin:8px 0 10px; padding-left:22px; color:var(--muted); } .faq-steps li { margin:4px 0; }
+
+  .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+
+  /* prices in SDG from the dollar rate; referral and promo codes (2026-12-01) */
+  .plan .price .was { font-size:18px; color:var(--muted); font-weight:500; margin-right:4px; }
+  .promo-box { max-width:520px; margin:22px auto 0; text-align:center; }
+  .promo-box label { display:block; font-weight:600; margin-bottom:8px; }
+  .promo-row { display:flex; gap:8px; justify-content:center; }
+  .promo-row input { flex:1; max-width:260px; min-width:0; padding:11px 14px; border-radius:12px; border:1px solid var(--line); background:var(--card);
+                     color:var(--ink); font:inherit; letter-spacing:.08em; text-transform:uppercase; }
+  .promo-msg { min-height:20px; margin:8px 0 0; font-size:14px; color:var(--muted); } .promo-msg.ok { color:#15803d; } .promo-msg.err { color:#b91c1c; }
+  .rate-note { max-width:720px; margin:18px auto 0; padding:14px 18px; border:1px solid var(--line); border-radius:16px; background:var(--card); font-size:14.5px; }
+  .rate-note p { margin:6px 0 0; color:var(--muted); } .rate-note .rate-when { font-size:13px; }
+  .sub-codechip { display:inline-block; margin:6px 0 0; padding:4px 10px; border-radius:999px; background:var(--tint); color:var(--pri); font-weight:700; font-size:13px; }
+
+  /* modals keep their layout; terracotta details only */
+  .trial-key { border-color:var(--pri); }
+  .must { border-color:var(--pri); }
+
+  @media (max-width: 860px) { .features { grid-template-columns:1fr 1fr; } .feature:nth-child(1), .feature:nth-child(6) { grid-column:span 2; } }
+  @media (max-width: 560px) { .features { grid-template-columns:1fr; } .feature:nth-child(1), .feature:nth-child(6) { grid-column:auto; }
+                              nav .wrap { border-radius:16px; } }
+  @media (prefers-reduced-motion: reduce) {
+    .hk-marquee .chips { animation:none; flex-wrap:wrap; width:auto; justify-content:center; }
+    .hk-marquee { -webkit-mask-image:none; mask-image:none; }
+    .btn-primary::after { display:none; }
+    .step, .feature, .stat, .plan, .btn { transition:none; }
+  }
+
+  /* ===== hk-modal-v2: subscription & free-code windows ===== */
+  .trial-modal { background:rgba(20,17,16,.55); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
+  .trial-box { border-radius:24px; border:1px solid var(--line); padding:22px 20px 20px; box-shadow:0 30px 80px rgba(0,0,0,.28); }
+  .trial-box h3 { font-size:21px; font-weight:700; letter-spacing:-.01em; }
+  .trial-box .x { width:40px; height:40px; border-radius:12px; top:12px; right:12px; display:flex; align-items:center; justify-content:center; }
+  .trial-box .x:hover { background:var(--tint); color:var(--pri); }
+  .trial-box input:not([type=file]) { border:1.5px solid var(--line); border-radius:14px; background:var(--bg); min-height:50px; transition:border-color .2s, box-shadow .2s; }
+  .trial-box input:not([type=file]):focus { outline:none; border-color:var(--pri); box-shadow:0 0 0 4px color-mix(in srgb, var(--pri) 15%, transparent); }
+  .trial-box .btn { min-height:50px; border-radius:14px; }
+  .trial-box .btn-ghost { background:var(--card); border:1.5px solid var(--line); color:var(--ink); }
+  .trial-box .btn-ghost:hover { border-color:var(--pri); color:var(--pri); }
+  .trial-key { border:1.5px dashed var(--pri); background:var(--tint); color:var(--tint-ink); border-radius:16px; letter-spacing:.04em; }
+
+  /* step indicator */
+  .hk-steps { display:flex; gap:6px; margin:0 46px 16px 0; }
+  .hk-steps i { flex:1; height:4px; border-radius:4px; background:var(--line); transition:background-color .3s ease; }
+  .hk-steps i.on { background:linear-gradient(90deg,var(--pri),var(--pri-d)); }
+  .hk-step-lbl { font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--pri); margin:0 0 4px; }
+
+  /* invoice: order summary */
+  #sub-s3 .inv { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:4px 14px; }
+  #sub-s3 .inv:first-of-type { background:linear-gradient(135deg, color-mix(in srgb, var(--pri) 9%, var(--card)), var(--card)); }
+  .inv-row { padding:10px 0; border-bottom:1px solid var(--line); font-size:14px; }
+  .inv-row:last-child { border-bottom:0; }
+  .inv-row[hidden] { display:none; }
+  .inv-row > span { color:var(--muted); font-weight:500; }
+  .inv-row b { font-weight:700; }
+  #inv-id { font-family:ui-monospace,Consolas,monospace; background:var(--tint); color:var(--tint-ink); padding:2px 8px; border-radius:8px; font-size:13px; }
+  #inv-amount { color:var(--pri); font-size:20px; font-weight:800; letter-spacing:-.01em; }
+  .inv h4 { display:flex; align-items:center; gap:8px; margin:10px 0 4px; font-size:14px; font-weight:700; }
+  .inv h4::before { content:""; width:22px; height:22px; border-radius:7px; background:var(--tint) center/14px no-repeat
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B83B28' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 18v-7'/%3E%3Cpath d='M11.12 2.2a2 2 0 0 1 1.76 0l7.87 3.92A1 1 0 0 1 20.3 8H3.7a1 1 0 0 1-.45-1.88z'/%3E%3Cpath d='M14 18v-7'/%3E%3Cpath d='M18 18v-7'/%3E%3Cpath d='M3 22h18'/%3E%3Cpath d='M6 18v-7'/%3E%3C/svg%3E"); }
+  #inv-account { font-family:ui-monospace,Consolas,monospace; font-size:17px; letter-spacing:.06em; }
+  .inv-row button { min-height:34px; padding:0 12px; border-radius:10px; border:1.5px solid var(--line); background:var(--card); color:var(--pri); font-weight:700; font-size:12.5px; margin-left:8px; }
+  .inv-row button:hover { border-color:var(--pri); background:var(--tint); }
+  /* the account-name row stacks: label above, full name below */
+  .inv-row:has(#inv-holder) { flex-direction:column; align-items:flex-start; gap:4px; }
+  #inv-holder { text-align:right; align-self:stretch; font-size:15px; }
+
+  /* required transfer comment */
+  .must { border:0; border-radius:18px; padding:14px; background:var(--tint); color:var(--ink); position:relative; }
+  .must > b:first-child { color:var(--pri); display:inline-flex; align-items:center; gap:6px; }
+  .must b.ar { background:var(--card); border:1.5px dashed var(--pri); border-radius:12px; padding:10px; margin:10px 0; color:var(--tint-ink); font-size:19px; }
+  .must .btn-ghost { width:100% !important; min-height:42px; border-color:color-mix(in srgb, var(--pri) 40%, var(--line)) !important; color:var(--pri) !important; font-weight:700 !important; }
+
+  /* hours note */
+  .hk-hours { display:flex; gap:10px; align-items:flex-start; background:var(--bg2); border-radius:14px; padding:10px 12px; font-size:13.5px; color:var(--muted); margin:0 0 14px; }
+  .hk-hours svg { flex:0 0 18px; width:18px; height:18px; color:var(--pri); margin-top:2px; }
+
+  /* payment notice: drop zone instead of the browser's file button */
+  .hk-drop { display:flex; align-items:center; gap:12px; border:1.5px dashed color-mix(in srgb, var(--pri) 45%, var(--line)); border-radius:16px; padding:14px;
+             background:var(--card); margin:0 0 12px; cursor:pointer; transition:background-color .2s, border-color .2s; }
+  .hk-drop:hover, .hk-drop:focus-within { background:var(--tint); border-color:var(--pri); }
+  .hk-drop .hk-drop-ic { flex:0 0 42px; height:42px; border-radius:12px; background:var(--tint); color:var(--pri); display:flex; align-items:center; justify-content:center; }
+  .hk-drop .hk-drop-ic svg { width:22px; height:22px; }
+  .hk-drop b { display:block; font-size:14.5px; } .hk-drop span { font-size:12.5px; color:var(--muted); word-break:break-all; }
+  .hk-drop.has { border-style:solid; border-color:#16A34A; background:color-mix(in srgb, #16A34A 8%, var(--card)); }
+  .hk-drop.has .hk-drop-ic { background:#DCFCE7; color:#15803D; }
+  .hk-drop input[type=file] { position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; }
+  #sub-s4 h3 { color:var(--pri); }
+
+  /* ===== preview v2: bilingual + plainer layout ===== */
+  html[lang="ar"] .t-en, html[lang="en"] .t-ar { display:none !important; }
+  html[lang="ar"] body { font-family:'Readex Pro',system-ui,sans-serif; }
+  html[lang="ar"] body, html[lang="ar"] body * { letter-spacing:0 !important; }
+  html[lang="ar"] .hero h1.plain-h1 { line-height:1.35; margin:0 0 10px; }
+  html[lang="ar"] .chip small { margin-left:0; margin-right:6px; }
+  .brand-name { font-weight:700; font-size:19px; color:var(--ink); }
+  .lang-btn { background:transparent; border:1px solid var(--soft2); color:var(--ink); border-radius:10px; padding:7px 12px; font:inherit; font-size:14px; font-weight:600; }
+  .hero .ecg { display:none; }
+  .plain-h1 { font-size:clamp(40px,6vw,58px); margin:0 0 4px; font-weight:700; color:var(--ink); letter-spacing:0; }
+  .tagline { font-size:19px; color:var(--ember); font-weight:600; margin:0 0 14px; }
+  .hero-shot { position:relative; justify-self:center; width:min(340px,80vw); display:flex; align-items:flex-end; gap:6px; }
+  .hero-shot .shot { flex:1; max-width:230px; }
+  .hero-char-sm { height:250px; width:auto; }
+  .shot { border:2px dashed var(--ember); border-radius:26px; aspect-ratio:9/18; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:6px; text-align:center; padding:16px; color:var(--muted); background:var(--card); font-size:14px; }
+  .shot b { color:var(--ember); font-size:15px; }
+  .shot-img { display:block; width:100%; height:auto; border-radius:26px; border:1px solid var(--line); box-shadow:var(--shadow); }
+  .hero-shot .shot-img { flex:1; max-width:230px; }
+  .facts { text-align:center; font-size:17px; color:var(--lead); margin:8px auto 0; max-width:720px; }
+  .facts b { color:var(--ink); }
+  .shots { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; max-width:760px; margin:0 auto; }
+  .shots figure { margin:0; } .shots figcaption { text-align:center; margin-top:10px; font-weight:600; font-size:15px; }
+  /* Learning path and past exams (owner, 2026-12-30: "الموقع ما ذاكر الباث ليرنينج ... الباث اكزام برضه") */
+  .split { display:grid; grid-template-columns:minmax(220px,300px) 1fr; gap:36px; align-items:center; max-width:900px; margin:0 auto; }
+  .split.flip { grid-template-columns:1fr minmax(220px,300px); }
+  .split.flip .split-shot { order:2; }
+  .split-k { display:inline-block; margin:0 0 8px; padding:4px 12px; border-radius:999px; font-size:12.5px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#fff; background:linear-gradient(135deg,var(--pri),var(--pri-d)); }
+  html[lang="ar"] .split-k { letter-spacing:0; }
+  .split h2 { margin:0 0 10px; font-weight:700; font-size:clamp(26px,4vw,34px); line-height:1.2; }
+  .split .split-lead { color:var(--lead); font-size:16.5px; margin:0 0 14px; }
+  .split ul { list-style:none; padding:0; margin:0; display:grid; gap:10px; }
+  .split li { padding-inline-start:26px; position:relative; color:var(--lead); line-height:1.55; }
+  .split li::before { content:""; position:absolute; inset-inline-start:2px; top:.55em; width:10px; height:10px; border-radius:50%; background:var(--pri); }
+  .split li b { color:var(--ink); }
+  .stages { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin:0 0 16px; }
+  .stage { border:1px solid var(--line); border-radius:14px; padding:10px 12px; background:var(--card); }
+  .stage b { display:block; color:var(--ink); font-size:15px; }
+  .stage span { color:var(--muted); font-size:13.5px; }
+  .stage.soon { opacity:.7; }
+  .split-note { color:var(--muted); font-size:13.5px; margin:14px 0 0; }
+  .more-link { margin:14px 0 0; font-size:15px; font-weight:600; }
+  .more-link a { color:var(--pri); text-decoration:none; } .more-link a::after { content:" \2192"; } html[dir="rtl"] .more-link a::after { content:" \2190"; }
+  @media (max-width: 760px) {
+    .split, .split.flip { grid-template-columns:1fr; gap:22px; }
+    .split.flip .split-shot { order:0; }
+    .split-shot { max-width:260px; margin:0 auto; }
+  }
+  .how { max-width:640px; margin:34px auto 0; padding-inline-start:22px; line-height:1.9; font-size:16px; color:var(--lead); }
+  .voice-simple { display:grid; grid-template-columns:auto 1fr; gap:26px; align-items:center; max-width:820px; }
+  .voice-simple img { height:240px; width:auto; }
+  .voice-simple h2 { margin:0 0 8px; font-weight:600; font-size:30px; }
+  .voice-simple p { color:var(--muted); }
+  .placeholder-sample { border:1.5px dashed var(--soft2); border-radius:14px; padding:12px 16px; color:var(--muted); font-size:14px; display:flex; align-items:center; }
+  .features.four { grid-template-columns:repeat(2,1fr); max-width:820px; margin:0 auto; }
+  .maker { display:grid; grid-template-columns:1fr; gap:26px; align-items:center; max-width:760px; }
+  .maker h2 { margin:0 0 8px; font-weight:600; font-size:28px; }
+  .photo-ph { width:140px; height:140px; border-radius:50%; border:2px dashed var(--ember); display:grid; place-items:center; color:var(--muted); font-size:14px; background:var(--card); }
+  .ph-text { color:var(--muted); font-style:italic; }
+  @media (max-width: 760px) {
+    .shots { grid-template-columns:1fr; max-width:260px; }
+    .voice-simple, .maker { grid-template-columns:1fr; text-align:center; justify-items:center; }
+    .features.four { grid-template-columns:1fr; }
+  }
+
+  /* plans stand out (owner, 2026-12-23): a strip under the hero, a Plans button in the top bar, and a tinted band */
+  #pricing { position:relative; scroll-margin-top:62px; padding:80px 0;
+             background:
+               radial-gradient(ellipse 60% 55% at 50% 0%, color-mix(in srgb, var(--pri) 16%, transparent), transparent 72%),
+               linear-gradient(180deg, var(--tint) 0%, var(--bg2) 100%);
+             border-top:1px solid color-mix(in srgb, var(--pri) 30%, var(--line));
+             border-bottom:1px solid color-mix(in srgb, var(--pri) 30%, var(--line)); }
+  #pricing .section-title h2 { font-size:clamp(32px, 5vw, 46px); font-weight:700; }
+  .plans-eyebrow { display:inline-block; margin:0 0 10px; padding:5px 14px; border-radius:999px; font-size:13px; font-weight:700; letter-spacing:.14em;
+                   text-transform:uppercase; color:#fff; background:linear-gradient(135deg,var(--pri),var(--pri-d)); }
+  html[lang="ar"] .plans-eyebrow { letter-spacing:0; }
+  .plans-strip { display:flex; align-items:center; justify-content:space-between; gap:14px; margin:6px 0 0; padding:16px 20px; border-radius:18px;
+                 text-decoration:none; color:var(--ink); border:2px solid var(--pri);
+                 background:radial-gradient(ellipse 70% 120% at 100% 50%, color-mix(in srgb, var(--pri) 14%, transparent), transparent 70%), var(--card);
+                 box-shadow:var(--shadow); transition:transform .2s ease; }
+  .plans-strip:hover { transform:translateY(-2px); }
+  .plans-strip .ps-text { display:flex; flex-direction:column; gap:2px; min-width:0; }
+  .plans-strip b { font-size:17px; }
+  .plans-strip .ps-sub { color:var(--muted); font-size:14.5px; }
+  .plans-strip .ps-go { flex:none; display:inline-flex; align-items:center; gap:6px; padding:10px 16px; border-radius:12px; font-weight:700; color:#fff;
+                        background:linear-gradient(90deg,#ff8a3d,#ff4d5e); white-space:nowrap; }
+  .plans-strip .ps-arrow { font-size:20px; line-height:1; }
+  html[lang="ar"] .plans-strip .ps-arrow { transform:scaleX(-1); }
+  .nav-plans { border-color:var(--pri); color:var(--pri) !important; font-weight:700; }
+  /* narrow phones: the logo alone, so Plans and Download both fit in the top bar */
+  @media (max-width: 520px) { nav .brand-name { display:none; } }
+  @media (max-width: 560px) { .plans-strip { flex-direction:column; align-items:stretch; text-align:center; } .plans-strip .ps-go { justify-content:center; } }
+  @media (prefers-reduced-motion: reduce) { .plans-strip { transition:none; } }
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://hakeemsim.com/#org", "name": "Hakeem", "url": "https://hakeemsim.com/", "logo": "https://hakeemsim.com/assets/icon-512.png", "sameAs": ["https://www.facebook.com/hakeem.sim", "https://github.com/hakeemsim", "https://doi.org/10.5281/zenodo.24301376"], "founder": {"@type": "Person", "name": "Hago Azhari Elsheikh", "sameAs": "https://orcid.org/0009-0005-8776-4656"}}, {"@type": "WebSite", "@id": "https://hakeemsim.com/#site", "name": "Hakeem", "url": "https://hakeemsim.com/", "inLanguage": ["en", "ar"], "publisher": {"@id": "https://hakeemsim.com/#org"}}, {"@type": "MobileApplication", "name": "Hakeem", "alternateName": ["Hakeem: Clinical Cases", "حكيم"], "operatingSystem": "Android 8.0 or newer", "applicationCategory": "EducationalApplication", "url": "https://hakeemsim.com/", "image": "https://hakeemsim.com/assets/og-image.jpg", "publisher": {"@id": "https://hakeemsim.com/#org"}, "description": "Interactive clinical case simulator for medical students and doctors: take the history, examine, stabilise, order tests, treat and make the diagnosis, then get scored. 1,239 cases across 11 specialties, with an article for every case.", "audience": {"@type": "EducationalAudience", "educationalRole": "student"}, "offers": [{"@type": "Offer", "name": "1 month", "price": "55500", "priceCurrency": "SDG"}, {"@type": "Offer", "name": "6 months", "price": "266000", "priceCurrency": "SDG"}], "inLanguage": ["en", "ar"], "featureList": ["Sudan Medical Council past exams: internship exam 2024, 2025 and 2026, with Local 1 and Local 2 coming", "Interactive clinical cases in 11 specialties", "Learning path with a placement test", "An article for every case", "Timed mock exams"]}]}</script>
+<script>
+  // The trial and subscription API lives on the website server, reachable under several addresses; some networks block
+  // some of them. Reads try all at once and keep the first that answers; sends start with that one.
+  window.hkApi = function (path, opts) {
+    var bases = ['https://hakeemsim.com', 'https://www.hakeemsim.com', 'https://content.hakeemsim.com',
+                 'https://medsim-content.hagoalomadah747.workers.dev',
+                 // Sudani bridge, for networks in Sudan that cannot reach Cloudflare (owner, 2026-12-30)
+                 function (p) { return 'https://sd.hakeemsim.com/bridge.php?p=' + encodeURIComponent(p); }];
+    var saved = 0; try { saved = Number(sessionStorage.getItem('hk_api')) || 0; } catch (e) { }
+    if (!(saved >= 0 && saved < bases.length)) saved = 0;
+    var note = function (i) { try { sessionStorage.setItem('hk_api', String(i)); } catch (e) { } };
+    var one = function (i, ms) {
+      var o = opts, timer = null;
+      if (ms && window.AbortController) { var c = new AbortController(); o = Object.assign({}, opts || {}, { signal: c.signal }); timer = setTimeout(function () { c.abort(); }, ms); }
+      return fetch(typeof bases[i] === 'function' ? bases[i](path) : bases[i] + path, o).then(function (r) { clearTimeout(timer); return r; }, function (e) { clearTimeout(timer); throw e; });
+    };
+    if (!opts || !opts.method || opts.method === 'GET') {
+      return new Promise(function (ok, no) {
+        var left = bases.length, done = false;
+        bases.forEach(function (b, i) { one(i, 15000).then(function (r) { if (!done) { done = true; note(i); ok(r); } }, function (e) { if (--left === 0 && !done) no(e); }); });
+      });
+    }
+    var go = function (k) {
+      var i = (saved + k) % bases.length;
+      return one(i, 0).then(function (r) { note(i); return r; }, function (e) { if (k + 1 < bases.length) return go(k + 1); throw e; });
+    };
+    return go(0);
+  };
+</script>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#"><img src="assets/icon-192.png" alt=""><span class="brand-name"><span lang="en" dir="ltr">Hakeem</span></span></a>
+    <div class="links">
+      <a href="#inside"><span class="t-en">Inside the app</span><span class="t-ar">داخل التطبيق</span></a><a href="#specialties"><span class="t-en">Specialties</span><span class="t-ar">التخصصات</span></a><a href="#help"><span class="t-en">Help</span><span class="t-ar">مساعدة</span></a>
+      <button class="lang-btn" id="lang" type="button" aria-label="Language / اللغة"><span class="t-en">العربية</span><span class="t-ar">English</span></button>
+      <button class="theme-btn" id="theme" type="button" aria-label="Switch between light and dark mode" title="Light / dark mode">
+        <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+      <a class="btn btn-ghost btn-sm buy-only nav-plans" href="#pricing"><span class="t-en">Plans</span><span class="t-ar">الاشتراك</span></a>
+      <a class="btn btn-primary btn-sm" href="install.html"><span class="t-en">Download</span><span class="t-ar">تحميل</span></a>
+    </div>
+  </div>
+</nav>
+<script>(function(){var h=document.documentElement,f=function(){h.classList.toggle('scrolled',window.scrollY>4)};f();addEventListener('scroll',f,{passive:true});})();</script>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <h1 class="plain-h1"><span lang="en" dir="ltr">Hakeem</span></h1>
+      <p class="tagline"><span class="t-en">A clinical case simulator for medical students</span><span class="t-ar">محاكي حالات سريرية لطلاب الطب</span></p>
+      <p class="lead">
+        <span class="t-en">Take a patient from the first minute to the final diagnosis. You take the history, examine, stabilise, order tests and treat. At the end you see how each decision affected your score.</span>
+        <span class="t-ar">تستقبل المريض من أول دقيقة حتى التشخيص النهائي. تأخذ التاريخ المرضي، وتفحص، وتثبّت حالته، وتطلب الفحوصات، وتعالج. وفي النهاية تشوف كل قرار أخذته وأثره على نتيجتك.</span>
+      </p>
+      <div class="cta">
+        <a class="btn btn-primary" href="install.html"><span class="t-en">Download for Android</span><span class="t-ar">حمّل التطبيق لأندرويد</span></a>
+        <a class="btn btn-ghost buy-only" href="#pricing"><span class="t-en">Plans</span><span class="t-ar">الاشتراك</span></a>
+      </div>
+      <div class="trial-bar"><button class="btn btn-ghost" type="button" onclick="Trial.open()"><span class="t-en">Get a free access code</span><span class="t-ar">احصل على كود تجربة مجاني</span></button></div>
+      <p class="note dl-only"><span class="t-en">Android 8.0 or newer. Works offline. The download page explains each step.</span><span class="t-ar">أندرويد 8 أو أحدث، ويشتغل بدون إنترنت. صفحة التحميل بتشرح كل خطوة.</span></p>
+    </div>
+    <div class="hero-side">
+      <div class="count-card">
+        <b class="count-big" data-count="cases">1,239</b>
+        <span class="count-line"><span class="t-en">cases in <b data-count="specialties">11</b> specialties</span><span class="t-ar">حالة في <b data-count="specialties">11</b> تخصص</span></span>
+        <small><span class="t-en">New cases reach the app by themselves.</span><span class="t-ar">الحالات الجديدة بتوصل التطبيق براها.</span></small>
+      </div>
+    <div class="hero-shot">
+      <img class="shot-img" src="assets/shots/home.webp?v=147" width="540" height="1088" alt="Hakeem app: the Home screen with the number of cases, your level and today's case">
+      <img class="hero-char-sm" src="assets/characters/hakeem-waving.webp" width="283" height="760" alt="Dr. Hakeem">
+    </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <p class="facts">
+    <span class="t-en"><b data-count="cases">1,239</b> cases and <b data-count="articles">1,239</b> articles in <b data-count="specialties">11</b> specialties, adapted from published case reports.</span>
+    <span class="t-ar"><b data-count="cases">1,239</b> حالة و<b data-count="articles">1,239</b> مقالة في <b data-count="specialties">11</b> تخصصًا، مأخوذة من تقارير حالات منشورة.</span>
+  </p>
+  <a class="plans-strip buy-only" href="#pricing">
+    <span class="ps-text">
+      <b><span class="t-en">Subscribe to open everything</span><span class="t-ar">اشترك وافتح كل شيء</span></b>
+      <span class="ps-sub"><span class="t-en">Every case, article and exam, from <span data-sdg1>55,500</span> SDG a month</span><span class="t-ar">كل الحالات والمقالات والامتحانات، من <span data-sdg1>55,500</span> جنيه في الشهر</span></span>
+    </span>
+    <span class="ps-go"><span class="t-en">See plans</span><span class="t-ar">شوف الباقات</span> <span class="ps-arrow" aria-hidden="true">&rsaquo;</span></span>
+  </a>
+</div>
+
+<section id="learning">
+  <div class="wrap split">
+    <div class="split-shot"><img class="shot-img" src="assets/shots/learning.webp?v=147" width="540" height="1088" loading="lazy" alt="Hakeem app: the Learning path with the placement test and the first unit"></div>
+    <div>
+      <span class="split-k"><span class="t-en">Learning path</span><span class="t-ar">مسار التعلم</span></span>
+      <h2><span class="t-en">A study path that follows your stage</span><span class="t-ar">مسار مذاكرة على حسب مرحلتك</span></h2>
+      <p class="split-lead"><span class="t-en">Start with a short placement test. Hakeem finds where you are in six skills, then teaches you one disease at a time, each with a full case.</span><span class="t-ar">ابدأ باختبار تحديد مستوى قصير. حكيم بيعرف وين إنت في ست مهارات، وبعدها بيدرّسك مرض مرض، وكل مرض بحالة كاملة.</span></p>
+      <div class="stages">
+        <div class="stage"><b><span class="t-en">Medical student</span><span class="t-ar">طالب طب</span></b><span><span class="t-en">Years 1 to 6</span><span class="t-ar">من سنة أولى لسنة سادسة</span></span></div>
+        <div class="stage"><b><span class="t-en">Intern</span><span class="t-ar">امتياز</span></b><span><span class="t-en">After graduation, before the internship exam</span><span class="t-ar">بعد التخرج وقبل امتحان الامتياز</span></span></div>
+        <div class="stage"><b><span class="t-en">Resident</span><span class="t-ar">نائب أخصائي</span></b><span><span class="t-en">Registrar exam in your specialty</span><span class="t-ar">امتحان النيابة في تخصصك</span></span></div>
+        <div class="stage"><b><span class="t-en">Fellow</span><span class="t-ar">أخصائي</span></b><span><span class="t-en">Specialist exam in your specialty</span><span class="t-ar">امتحان الأخصائي في تخصصك</span></span></div>
+      </div>
+      <ul>
+        <li><span class="t-en">Each unit is a short lesson, quick questions, the full case and spaced reviews.</span><span class="t-ar">كل وحدة فيها درس قصير، وأسئلة سريعة، والحالة كاملة، ومراجعات على فترات.</span></li>
+        <li><span class="t-en">The next level opens when you pass every disease, every skill is at 70% and you score 70% or more in the level exam.</span><span class="t-ar">المستوى الجاي بيفتح لمن تنجح في كل الأمراض، وكل مهارة توصل 70%، وتجيب 70% أو أكتر في امتحان المستوى.</span></li>
+        <li><span class="t-en">Your progress carries over from one stage to the next.</span><span class="t-ar">تقدمك بيمشي معاك من مرحلة للتانية.</span></li>
+      </ul>
+      <p class="more-link"><a href="learning.html"><span class="t-en">How the learning path works</span><span class="t-ar">مسار التعلم بيشتغل كيف</span></a></p>
+    </div>
+  </div>
+</section>
+
+<section id="past-exams">
+  <div class="wrap split flip">
+    <div class="split-shot"><img class="shot-img" src="assets/shots/past-exams.webp?v=147" width="540" height="1088" loading="lazy" alt="Hakeem app: past exams by stage"></div>
+    <div>
+      <span class="split-k"><span class="t-en">Past exams</span><span class="t-ar">الامتحانات السابقة</span></span>
+      <h2><span class="t-en">Sudan Medical Council past exams. Hakeem finds your weak points.</span><span class="t-ar">امتحانات المجلس الطبي السوداني السابقة، وحكيم بيلقى نقاط ضعفك.</span></h2>
+      <p class="split-lead"><span class="t-en">Recalled questions from past exams, in their original wording, with confirmed answers only and an explanation of the right answer.</span><span class="t-ar">أسئلة الامتحانات السابقة بصيغتها الأصلية، بالإجابات المؤكدة بس، ومع شرح للإجابة الصحيحة.</span></p>
+      <div class="stages">
+        <div class="stage"><b><span class="t-en">Internship exam</span><span class="t-ar">امتحان الامتياز</span></b><span><span class="t-en">2024, 2025 and 2026</span><span class="t-ar">2024 و2025 و2026</span></span></div>
+        <div class="stage soon"><b><span class="t-en">Local 1 (registrar)</span><span class="t-ar">لوكال 1 (النيابة)</span></b><span><span class="t-en">Coming soon</span><span class="t-ar">قريبًا</span></span></div>
+        <div class="stage soon"><b><span class="t-en">Local 2 (specialist)</span><span class="t-ar">لوكال 2 (الأخصائي)</span></b><span><span class="t-en">Coming soon</span><span class="t-ar">قريبًا</span></span></div>
+      </div>
+      <ul>
+        <li><b><span class="t-en">Missed questions come back</span><span class="t-ar">السؤال الغلطت فيهو بيرجع</span></b> <span class="t-en">in the same words, until you answer them right.</span><span class="t-ar">بنفس الصيغة، لحدي ما تجاوبو صاح.</span></li>
+        <li><b><span class="t-en">Right answers are checked again</span><span class="t-ar">الإجابة الصاح بتتراجع تاني</span></b> <span class="t-en">after a few days, then after longer gaps.</span><span class="t-ar">بعد كم يوم، وبعدها على فترات أطول.</span></li>
+        <li><b><span class="t-en">Timed mock exams</span><span class="t-ar">امتحانات تجريبية بزمن</span></b> <span class="t-en">timed like the real one show where you stand.</span><span class="t-ar">بنفس زمن الامتحان الحقيقي، عشان تعرف مستواك.</span></li>
+        <li><b><span class="t-en">Tells you what to review</span><span class="t-ar">بيوريك تراجع شنو</span></b> <span class="t-en">and sends you to the Learning path, where each disease is taught with a case.</span><span class="t-ar">وبيوديك لمسار التعلم، وهناك كل مرض بيتدرّس بحالة.</span></li>
+      </ul>
+      <p class="split-note"><span class="t-en">Recalled questions, not official papers.</span><span class="t-ar">أسئلة متذكّرة من الامتحانات، وليست أوراقًا رسمية.</span></p>
+      <p class="more-link"><a href="exams.html"><span class="t-en">Past exams in detail: internship exam, Local 1 and Local 2</span><span class="t-ar">تفاصيل الامتحانات السابقة: الامتياز ولوكال 1 ولوكال 2</span></a></p>
+    </div>
+  </div>
+</section>
+
+<section id="inside">
+  <div class="wrap">
+    <div class="section-title"><h2><span class="t-en">What a case looks like</span><span class="t-ar">شكل الحالة من جوّه</span></h2></div>
+    <div class="shots">
+      <figure><img class="shot-img" src="assets/shots/cases.webp?v=147" width="540" height="1088" loading="lazy" alt="Hakeem app: the case list"><figcaption><span class="t-en">Pick a case by specialty and level</span><span class="t-ar">اختار الحالة حسب التخصص والمستوى</span></figcaption></figure>
+      <figure><img class="shot-img" src="assets/shots/exam.webp?v=147" width="540" height="1088" loading="lazy" alt="Hakeem app: physical examination"><figcaption><span class="t-en">Examine the patient</span><span class="t-ar">افحص المريض</span></figcaption></figure>
+      <figure><img class="shot-img" src="assets/shots/tests.webp?v=147" width="540" height="1088" loading="lazy" alt="Hakeem app: ordering tests"><figcaption><span class="t-en">Order only the tests you need</span><span class="t-ar">اطلب الفحوصات اللي محتاجها بس</span></figcaption></figure>
+    </div>
+    <ol class="how">
+      <li><span class="t-en">Read the presentation, take the history and examine the patient.</span><span class="t-ar">اقرأ شكوى المريض، وخذ التاريخ المرضي، وافحصه.</span></li>
+      <li><span class="t-en">Stabilise first. Delays and unsafe choices lose points.</span><span class="t-ar">ثبّت المريض أولًا. التأخير والقرارات الخطرة بتنقص نقاطك.</span></li>
+      <li><span class="t-en">Order tests, give drugs, instruct the nurse and talk to the family.</span><span class="t-ar">اطلب الفحوصات، وأعطِ الأدوية، ووجّه الممرض، وكلّم أهل المريض.</span></li>
+      <li><span class="t-en">Choose your diagnosis and review every decision.</span><span class="t-ar">اختر التشخيص وراجع كل قراراتك.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section id="voice">
+  <div class="wrap voice-simple">
+    <img src="assets/characters/hakeem-explaining.webp" width="134" height="380" loading="lazy" alt="Dr. Hakeem">
+    <div>
+      <h2><span class="t-en">Dr. Hakeem's voice</span><span class="t-ar">صوت دكتور حكيم</span></h2>
+      <p><span class="t-en">In voiced cases, Dr. Hakeem welcomes you to the patient and explains the case when you finish. Articles can be played as short stories. You choose voice, sounds only or mute before each case.</span><span class="t-ar">في الحالات المسجّلة، دكتور حكيم يستقبلك عند المريض ويشرح لك الحالة في الآخر، والمقالات ممكن تسمعها كقصة قصيرة. وقبل كل حالة تختار: صوت، أو أصوات المستشفى بس، أو بدون صوت.</span></p>
+      <div class="samples">
+        <button type="button" class="sample" data-src="assets/voice/welcome-en.mp3" aria-label="Play: Case welcome, English, 5 s"><span class="pp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span><span class="meta"><b><span class="t-en">Case welcome</span><span class="t-ar">ترحيب الحالة</span></b><small><span class="t-en">English, 5 s</span><span class="t-ar">بالإنجليزي، 5 ثوانٍ</span></small><span class="bar"><i></i></span></span></button>
+        <button type="button" class="sample" data-src="assets/voice/story-en.mp3" aria-label="Play: Article story, English, 30 s"><span class="pp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span><span class="meta"><b><span class="t-en">Article story</span><span class="t-ar">قصة المقالة</span></b><small><span class="t-en">English, 30 s</span><span class="t-ar">بالإنجليزي، 30 ثانية</span></small><span class="bar"><i></i></span></span></button>
+      </div>
+      <p class="voice-note"><span class="t-en">Voice is being added to cases in batches. Dr. Hakeem is a fictional character, not a real doctor.</span><span class="t-ar">الصوت بيتضاف للحالات على دفعات. دكتور حكيم شخصية خيالية وليس طبيبًا حقيقيًا.</span></p>
+    </div>
+  </div>
+</section>
+
+<section id="specialties" style="padding-top:20px">
+  <div class="wrap">
+    <div class="section-title"><h2><span class="t-en"><span data-count="specialties">11</span> specialties</span><span class="t-ar"><span data-count="specialties">11</span> تخصصًا</span></h2><p><span class="t-en">Every case is adapted from a published, open-access case report. New cases reach the app without an update.</span><span class="t-ar">كل حالة مأخوذة من تقرير حالة منشور ومتاح للجميع، والحالات الجديدة بتوصل التطبيق بدون تحديث.</span></p></div>
+    <div class="chips">
+      <span class="chip"><span class="t-en">Emergency</span><span class="t-ar">الطوارئ</span><small data-spec="emergency">96</small></span>
+      <span class="chip"><span class="t-en">Cardiology</span><span class="t-ar">القلب</span><small data-spec="cardiology">89</small></span>
+      <span class="chip"><span class="t-en">Critical Care</span><span class="t-ar">العناية المركزة</span><small data-spec="critical">80</small></span>
+      <span class="chip"><span class="t-en">Internal Medicine</span><span class="t-ar">الباطنية</span><small data-spec="internal">167</small></span>
+      <span class="chip"><span class="t-en">Surgery</span><span class="t-ar">الجراحة</span><small data-spec="surgery">166</small></span>
+      <span class="chip"><span class="t-en">Pediatrics</span><span class="t-ar">الأطفال</span><small data-spec="pediatrics">164</small></span>
+      <span class="chip"><span class="t-en">Obstetrics</span><span class="t-ar">النساء والتوليد</span><small data-spec="obstetrics">123</small></span>
+      <span class="chip"><span class="t-en">Neurology</span><span class="t-ar">الأعصاب</span><small data-spec="neurology">85</small></span>
+      <span class="chip"><span class="t-en">Oncology</span><span class="t-ar">الأورام</span><small data-spec="oncology">90</small></span>
+      <span class="chip"><span class="t-en">Dermatology</span><span class="t-ar">الجلدية</span><small data-spec="dermatology">89</small></span>
+      <span class="chip"><span class="t-en">Ophthalmology</span><span class="t-ar">العيون</span><small data-spec="ophthalmology">90</small></span>
+    </div>
+    <p class="more-link"><a href="cases.html"><span class="t-en">The cases in each specialty</span><span class="t-ar">الحالات في كل تخصص</span></a></p>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <div class="features four">
+      <div class="feature"><h3><span class="t-en">Clear scoring</span><span class="t-ar">تقييم واضح</span></h3><p><span class="t-en">Points for the right actions, penalties for harmful or wasted ones, and a full breakdown at the end.</span><span class="t-ar">نقاط على القرارات الصحيحة، وخصم على الضار أو غير المفيد، وتفصيل كامل في الآخر.</span></p></div>
+      <div class="feature"><h3><span class="t-en">An article for every case</span><span class="t-ar">مقالة لكل حالة</span></h3><p><span class="t-en">Revise the topic after each diagnosis, with images from the original report.</span><span class="t-ar">راجع الموضوع بعد كل تشخيص، مع صور التقرير الأصلي من تخطيط وأشعة.</span></p></div>
+      <div class="feature"><h3><span class="t-en">Timed exams</span><span class="t-ar">امتحانات بزمن</span></h3><p><span class="t-en">50 questions for each stage, from university student to Local 2, built from the cases, with the answers at the end.</span><span class="t-ar">50 سؤال لكل مرحلة، من طالب الجامعة لحدي لوكال 2، مبنية على الحالات، والإجابات في الآخر.</span></p></div>
+      <div class="feature"><h3><span class="t-en">Works offline</span><span class="t-ar">بدون إنترنت</span></h3><p><span class="t-en">Cases are saved on your phone after the first download.</span><span class="t-ar">الحالات بتتحفظ في تلفونك بعد أول تحميل.</span></p></div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="wrap">
+    <div class="section-title"><span class="plans-eyebrow"><span class="t-en">Subscription</span><span class="t-ar">الاشتراك</span></span><h2><span class="t-en">Plans</span><span class="t-ar">الباقات</span></h2><p><span class="t-en">One subscription opens every case, article, exam level and past exam, plus new cases as they arrive.</span><span class="t-ar">اشتراك واحد يفتح كل الحالات والمقالات ومستويات الامتحانات والامتحانات السابقة، والحالات الجديدة أول ما تنزل.</span></p></div>
+    <div class="plans">
+      <div class="plan">
+        <h3><span class="t-en">1 month</span><span class="t-ar">شهر واحد</span></h3>
+        <p class="price"><s class="was" data-was="m1" hidden></s> <span data-sdg="m1">55,500</span> <small><span class="t-en">SDG</span><span class="t-ar">جنيه</span></small></p>
+        <p class="per"><span class="t-en">US$4.50, paid in Sudanese pounds</span><span class="t-ar">4.50 دولار، تدفعها بالجنيه السوداني</span><span data-usdt="m1"></span></p>
+        <ul><li><span class="t-en">All cases in 11 specialties</span><span class="t-ar">كل الحالات في 11 تخصص</span></li><li><span class="t-en">All articles and exam levels</span><span class="t-ar">كل المقالات ومستويات الامتحانات</span></li><li><span class="t-en">Past exams</span><span class="t-ar">الامتحانات السابقة</span></li></ul>
+        <button class="btn btn-ghost" type="button" onclick="Sub.open('m1')"><span class="t-en">Subscribe</span><span class="t-ar">اشترك</span></button>
+      </div>
+      <div class="plan best">
+        <span class="tag"><span class="t-en">Save 20%</span><span class="t-ar">وفّر 20%</span></span>
+        <h3><span class="t-en">6 months</span><span class="t-ar">6 أشهر</span></h3>
+        <p class="price"><s class="was" data-was="m6" hidden></s> <span data-sdg="m6">266,000</span> <small><span class="t-en">SDG</span><span class="t-ar">جنيه</span></small></p>
+        <p class="per"><span class="t-en">US$21.60, about <span data-month6>44,300</span> SDG a month</span><span class="t-ar">21.60 دولار، يعني حوالي <span data-month6>44,300</span> جنيه في الشهر</span><span data-usdt="m6"></span></p>
+        <ul><li><span class="t-en">Everything in the monthly plan</span><span class="t-ar">كل ما في الاشتراك الشهري</span></li><li><span class="t-en">One payment for six months</span><span class="t-ar">دفعة واحدة لستة أشهر</span></li><li><span class="t-en">Priority support on WhatsApp</span><span class="t-ar">دعم أسرع في واتساب</span></li></ul>
+        <button class="btn btn-primary" type="button" onclick="Sub.open('m6')"><span class="t-en">Subscribe</span><span class="t-ar">اشترك</span></button>
+      </div>
+    </div>
+    <div class="promo-box">
+      <label for="promo-in"><span class="t-en">Have a referral or promo code?</span><span class="t-ar">عندك كود خصم أو كود إحالة؟</span></label>
+      <div class="promo-row"><input id="promo-in" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" maxlength="24">
+        <button class="btn btn-ghost" type="button" onclick="Promo.apply()"><span class="t-en">Apply</span><span class="t-ar">تطبيق</span></button></div>
+      <p class="promo-msg" id="promo-msg" role="status"></p>
+    </div>
+    <div class="rate-note">
+      <b><span class="t-en">About the price</span><span class="t-ar">عن السعر</span></b>
+      <p><span class="t-en">The price is set in US dollars and paid in Sudanese pounds at the current market rate, so the amount in pounds moves with the dollar. The amount on your invoice stays fixed for that order.</span><span class="t-ar">السعر محدد بالدولار وبتدفعه بالجنيه بسعر السوق اليوم، فالمبلغ بالجنيه بيتغير مع الدولار. لكن المبلغ المكتوب في فاتورتك ثابت لنفس الطلب.</span></p>
+      <p class="rate-when" id="rate-when"></p>
+    </div>
+    <p class="pay-note"><span class="t-en">Pay by bank transfer to Bank of Khartoum. Your access code arrives by email after we confirm the payment (daily, 8 AM to 8 PM Sudan time).</span><span class="t-ar">الدفع بتحويل على بنك الخرطوم. كود التفعيل بيصلك بالإيميل بعد ما نتأكد من التحويل (يوميًا من 8 الصباح لحدي 8 المساء بتوقيت السودان).</span></p>
+  </div>
+</section>
+
+<section id="maker">
+  <div class="wrap maker">
+    <div>
+      <h2><span class="t-en">Who makes Hakeem</span><span class="t-ar">مين وراء حكيم</span></h2>
+      <p><span class="t-en">Hakeem is built and run by Hago Azhari Elsheikh in Sudan.</span><span class="t-ar">حكيم بيطوّره ويديره هجو أزهري الشيخ من السودان.</span></p>
+      <a href="about.html" style="color:var(--ember);font-weight:600"><span class="t-en">How the cases are made</span><span class="t-ar">كيف بنعمل الحالات</span></a>
+    </div>
+  </div>
+</section>
+
+<section id="download" class="download">
+  <div class="wrap">
+    <img src="assets/icon-512.png" alt="Hakeem" width="96" height="96" style="border-radius:22px">
+    <h2 style="font-size:30px;margin:16px 0 6px;font-weight:600"><span class="t-en">Get Hakeem for Android</span><span class="t-ar">حمّل حكيم لأندرويد</span></h2>
+    <p style="color:var(--muted);margin:0 0 22px"><span class="t-en">The iPhone version comes later.</span><span class="t-ar">نسخة الآيفون جاية لاحقًا.</span></p>
+    <div class="cta" style="justify-content:center">
+      <a class="btn btn-primary" href="install.html"><span class="t-en">Download APK</span><span class="t-ar">تحميل APK</span></a>
+    </div>
+    <p class="note"><span class="t-en">If Android asks, allow installing apps from this source. If Google Play Protect asks to scan the app, tap <b>Scan app</b>. This is normal for apps installed from outside the Play Store. Updates keep your progress.</span><span class="t-ar">لو أندرويد سألك، اسمح بتثبيت التطبيقات من المصدر ده. ولو Google Play Protect طلب فحص التطبيق، اضغط <b>Scan app</b>. ده عادي لأي تطبيق من برّه متجر Play، والتحديثات ما بتمسح تقدّمك.</span> <a href="install.html" style="color:var(--ember);font-weight:600"><span class="t-en">Install guide</span><span class="t-ar">خطوات التثبيت</span></a></p>
+  </div>
+</section>
+
+<section id="help">
+  <div class="wrap">
+    <div class="section-title"><h2><span class="t-en">Questions</span><span class="t-ar">أسئلة</span></h2></div>
+    <div class="faq">
+      <details class="dl-only"><summary><span class="t-en">How do I install the app?</span><span class="t-ar">كيف أثبّت التطبيق؟</span></summary><p><span class="t-en">Tap <b>Download APK</b>. When Android asks, allow installing apps from your browser, then open the file. If the download does not start, use the GitHub mirror.</span><span class="t-ar">اضغط <b>تحميل APK</b>. لما أندرويد يسألك، اسمح بالتثبيت من المتصفح وافتح الملف. ولو التحميل ما بدأ، استعمل رابط GitHub البديل.</span></p></details>
+      <details><summary><span class="t-en">Does it work without internet?</span><span class="t-ar">بيشتغل بدون إنترنت؟</span></summary><p><span class="t-en">Yes. Connect once so the app can download the cases and articles, then practise offline. Connect again now and then to get new cases.</span><span class="t-ar">أيوه. اتصل مرة واحدة عشان التطبيق ينزّل الحالات والمقالات، وبعدها اتمرّن بدون إنترنت. واتصل كل فترة عشان توصلك الحالات الجديدة.</span></p></details>
+      <details><summary><span class="t-en">How do I get new cases?</span><span class="t-ar">كيف توصلني الحالات الجديدة؟</span></summary><p><span class="t-en">New cases are added from our server. The app tells you how many were added in each specialty. No reinstall needed.</span><span class="t-ar">الحالات الجديدة بتنزل من السيرفر، والتطبيق بيوريك كم حالة اتضافت في كل تخصص، من غير ما تثبّته من جديد.</span></p></details>
+      <details><summary><span class="t-en">How do updates work?</span><span class="t-ar">التحديثات كيف بتشتغل؟</span></summary><p><span class="t-en">When a new version is out, the app shows a notice at start-up. You can tap <b>Later</b> and we remind you the next day. Each version becomes required 7 days after release. Updating keeps your progress.</span><span class="t-ar">لما ينزل إصدار جديد، التطبيق بيوريك تنبيه أول ما تفتحه. ممكن تختار <b>لاحقًا</b> ونذكّرك تاني يوم، وكل إصدار بيبقى إجباري بعد 7 أيام من نزوله. والتحديث ما بيمسح تقدّمك.</span></p></details>
+      <details><summary><span class="t-en">Can I turn the voice off?</span><span class="t-ar">ممكن أقفل الصوت؟</span></summary><p><span class="t-en">Yes. Before each case choose <b>Voice &amp; sounds</b>, <b>Sounds only</b> or <b>Mute</b>. Everything Dr. Hakeem says is also on screen.</span><span class="t-ar">أيوه. قبل كل حالة اختار صوت وأصوات، أو أصوات بس، أو بدون صوت. وكل كلام دكتور حكيم مكتوب في الشاشة.</span></p></details>
+      <details><summary><span class="t-en">Will I lose my progress if I change phones?</span><span class="t-ar">لو غيّرت تلفوني بيضيع تقدّمي؟</span></summary><p><span class="t-en">Progress is saved on your phone. Contact us before changing phones and we will help you move what we can.</span><span class="t-ar">التقدّم محفوظ في تلفونك. كلّمنا قبل ما تغيّر التلفون ونساعدك تنقل الممكن.</span></p></details>
+      <details class="dl-only"><summary><span class="t-en">Google Play Protect says it hasn't seen this app</span><span class="t-ar">Google Play Protect بيقول ما شاف التطبيق ده قبل كده</span></summary><p><span class="t-en">That appears for any app installed from outside the Play Store, and for each new version until Google has scanned it.</span><span class="t-ar">الرسالة دي بتظهر لأي تطبيق من برّه متجر Play، ولكل إصدار جديد لحدي ما Google يفحصه.</span></p><img class="faq-shot" src="assets/play-protect-scan.webp" width="540" height="883" loading="lazy" alt="Google Play Protect: Scan app"><ol class="faq-steps"><li><span class="t-en">Tap <b>Scan app</b>.</span><span class="t-ar">اضغط <b>Scan app</b>.</span></li><li><span class="t-en">Wait a few seconds while Google checks the app.</span><span class="t-ar">استنّى ثواني لحدي ما Google يفحص التطبيق.</span></li><li><span class="t-en">When the scan finishes, tap <b>Install</b>.</span><span class="t-ar">لما الفحص يخلص، اضغط <b>Install</b>.</span></li></ol></details>
+      <details class="dl-only"><summary><span class="t-en">The site or download does not open on my network</span><span class="t-ar">الموقع أو التحميل ما بيفتح في شبكتي</span></summary><p><span class="t-en">Some networks block our site. Use the GitHub mirror on this page, or try another network.</span><span class="t-ar">بعض الشبكات بتحجب موقعنا. استعمل رابط GitHub البديل في الصفحة دي، أو جرّب شبكة تانية.</span></p></details>
+    </div>
+    <div class="help-cta"><a class="btn btn-ghost" href="https://wa.me/249910981837"><span class="t-en">Ask us on WhatsApp</span><span class="t-ar">اسألنا في واتساب</span></a></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div><b><span class="t-en">Hakeem</span><span class="t-ar">حكيم</span></b> · © 2026 hakeemsim.com<br>
+      <span class="t-en">Contact:</span><span class="t-ar">تواصل:</span> <a href="https://wa.me/249910981837">WhatsApp +249 91 098 1837</a><br>
+      <a href="exams.html"><span class="t-en">Past exams</span><span class="t-ar">الامتحانات السابقة</span></a> · <a href="cases.html"><span class="t-en">Clinical cases</span><span class="t-ar">الحالات السريرية</span></a> · <a href="learning.html"><span class="t-en">Learning path</span><span class="t-ar">مسار التعلم</span></a><br>
+      <a href="help.html"><span class="t-en">Help</span><span class="t-ar">مساعدة</span></a> · <a href="about.html"><span class="t-en">About &amp; methodology</span><span class="t-ar">عن حكيم وطريقة العمل</span></a> · <a href="privacy.html"><span class="t-en">Privacy</span><span class="t-ar">الخصوصية</span></a> · <a href="terms.html"><span class="t-en">Terms</span><span class="t-ar">الشروط</span></a></div>
+    <p class="disclaimer"><span class="t-en">Hakeem is an educational simulator for medical students and healthcare professionals. It is not a medical device and must not be used to make decisions about real patients.</span><span class="t-ar">حكيم محاكي تعليمي لطلاب الطب والعاملين في المجال الصحي. ليس جهازًا طبيًا، ولا يُستخدم لاتخاذ قرارات عن مرضى حقيقيين.</span></p>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var h = document.documentElement, meta = document.querySelector('meta[name="theme-color"]');
+    function apply(light, save) { h.classList.toggle('light', light); h.classList.toggle('dark', !light);
+      if (meta) meta.setAttribute('content', light ? '#faf6f2' : '#0d1230');
+      if (save) { try { localStorage.setItem('hk_theme', light ? 'light' : 'dark'); } catch (e) { } } }
+    apply(h.classList.contains('light'), false);
+    document.getElementById('theme').addEventListener('click', function () { apply(!h.classList.contains('light'), true); });
+  })();
+  // Case numbers come from the server, so they stay current as cases are added (owner, 2026-12-30): the total and the
+  // count in each specialty. The small v1/free/counts.json comes first; the full index is the fallback. Every address
+  // is tried at once, the Sudani bridge too, and the first answer wins. Without any answer the numbers above stay.
+  (function () {
+    if (!window.fetch) return;
+    var fmt = function (n) { return Number(n).toLocaleString('en-US'); };
+    function set(sel, v) { document.querySelectorAll(sel).forEach(function (el) { el.textContent = v; }); }
+    function show(cases, articles, per) {
+      set('[data-count="cases"]', fmt(cases)); set('[data-count="articles"]', fmt(articles));
+      set('[data-count="specialties"]', Object.keys(per).length);
+      Object.keys(per).forEach(function (k) { set('[data-spec="' + k + '"]', per[k]); });
+    }
+    var BR = 'https://sd.hakeemsim.com/bridge.php?p=';
+    var bases = ['https://hakeemsim.com', 'https://content.hakeemsim.com', 'https://medsim-content.hagoalomadah747.workers.dev'];
+    function urls(path) { return bases.map(function (b) { return b + path; }).concat([BR + encodeURIComponent(path)]); }
+    function race(list, ms) {
+      return new Promise(function (ok, no) {
+        var left = list.length, done = false;
+        list.forEach(function (u) {
+          var c = window.AbortController ? new AbortController() : null;
+          var t = setTimeout(function () { if (c) c.abort(); }, ms);
+          fetch(u, { cache: 'no-store', signal: c ? c.signal : undefined }).then(function (r) { if (!r.ok) throw 0; return r.json(); })
+            .then(function (d) { clearTimeout(t); if (!done) { done = true; ok(d); } })
+            .catch(function () { clearTimeout(t); if (--left === 0 && !done) no(); });
+        });
+      });
+    }
+    var bucket = Math.floor(Date.now() / 600000);
+    race(urls('/v1/free/counts.json?v=' + bucket), 8000).then(function (d) {
+      if (!d || !d.per) throw 0; show(d.cases, d.articles, d.per);
+    }).catch(function () {
+      return race(urls('/v1/index.json'), 30000).then(function (d) {
+        var per = {}; (d.cases || []).forEach(function (c) { if (c.specialty) per[c.specialty] = (per[c.specialty] || 0) + 1; });
+        show((d.cases || []).length, (d.articles || []).length, per);
+      });
+    }).catch(function () { });
+  })();
+</script>
+
+<div class="trial-modal" id="trial-modal" role="dialog" aria-modal="true" aria-labelledby="trial-title" onclick="if (event.target === this) Trial.close()">
+  <div class="trial-box" dir="ltr" lang="en">
+    <button class="x" type="button" aria-label="Close" onclick="Trial.close()">×</button>
+    <div class="trial-step on" id="trial-s1">
+      <h3 id="trial-title">Free access code</h3>
+      <p>Try every case, article and exam free during our trial period, until <b id="trial-until">20 December 2026</b>. Enter your email and we will send you a confirmation code.</p>
+      <input id="trial-email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com">
+      <!-- Cloudflare Turnstile: stops scripts from sending confirmation emails (security audit 2026-11, L6). -->
+      <div id="trial-turnstile" class="cf-turnstile" data-sitekey="0x4AAAAAAGOwWkvZcNo7GlSi" data-theme="auto" data-size="flexible" style="margin:10px 0"></div>
+      <button class="btn btn-primary" type="button" id="trial-send" onclick="Trial.start()">Send confirmation code</button>
+      <p class="trial-fine">We keep your email to send the code and to tell you about Hakeem news and the end of the trial. See our <a href="privacy.html#trial">privacy policy</a>.</p>
+    </div>
+    <div class="trial-step" id="trial-s2">
+      <h3>Check your email</h3>
+      <p>We sent a 6-digit code to <b id="trial-to"></b>. It expires in 10 minutes. Check your spam folder if you do not see it.</p>
+      <input id="trial-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code">
+      <button class="btn btn-primary" type="button" id="trial-check" onclick="Trial.verify()">Confirm</button>
+      <p class="trial-fine"><a href="#" onclick="Trial.step(1); return false;">Use another email</a></p>
+    </div>
+    <div class="trial-step" id="trial-s3">
+      <h3>Your access code</h3>
+      <div class="trial-key" id="trial-key"></div>
+      <button class="btn btn-ghost" type="button" onclick="Trial.copy()">Copy code</button>
+      <p class="trial-fine">Works until <b id="trial-end"></b>. Open the Hakeem app, go to <b>Home &rsaquo; Enter access code</b> and tap <b>Activate</b>. We also sent the code to your email.</p>
+    </div>
+    <p class="trial-msg" id="trial-msg" aria-live="polite"></p>
+  </div>
+</div>
+<script>
+  // Free trial access code: email -> confirmation code -> shared trial code (/api/trial/*, site-worker/trial.js).
+  window.Trial = (function () {
+    var $ = function (id) { return document.getElementById(id); };
+    var email = '';
+    function msg(t, kind) { var m = $('trial-msg'); m.textContent = t || ''; m.className = 'trial-msg' + (kind ? ' ' + kind : ''); }
+    function step(n) { [1, 2, 3].forEach(function (i) { $('trial-s' + i).classList.toggle('on', i === n); }); msg(''); }
+    function post(path, body) {
+      return hkApi('/api/trial/' + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+        .then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
+        .catch(function () { return { ok: false, message: 'No connection. Please try again.' }; });
+    }
+    function busy(id, on, text) { var b = $(id); b.disabled = on; if (text) b.textContent = text; }
+    return {
+      step: step,
+      open: function () { step(1); $('trial-modal').classList.add('open'); setTimeout(function () { $('trial-email').focus(); }, 50); },
+      close: function () { $('trial-modal').classList.remove('open'); },
+      start: function () {
+        email = ($('trial-email').value || '').trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { msg('Please enter a valid email address.', 'err'); return; }
+        var token = '';
+        try { token = (window.turnstile && turnstile.getResponse('#trial-turnstile')) || ''; } catch (e) { }
+        if (window.turnstile && !token) { msg('Please complete the check above the button, then try again.', 'err'); return; }
+        busy('trial-send', true, 'Sending…');
+        post('start', { email: email, turnstile: token }).then(function (r) {
+          busy('trial-send', false, 'Send confirmation code');
+          try { if (window.turnstile) turnstile.reset('#trial-turnstile'); } catch (e) { }
+          if (!r.ok) { msg(r.message || 'Something went wrong. Please try again.', 'err'); return; }
+          $('trial-to').textContent = email; step(2); $('trial-code').value = ''; $('trial-code').focus();
+        });
+      },
+      verify: function () {
+        var code = ($('trial-code').value || '').replace(/\D/g, '');
+        if (code.length !== 6) { msg('Enter the 6-digit code from the email.', 'err'); return; }
+        busy('trial-check', true, 'Checking…');
+        post('verify', { email: email, code: code }).then(function (r) {
+          busy('trial-check', false, 'Confirm');
+          if (!r.ok) { msg(r.message || 'Something went wrong. Please try again.', 'err'); return; }
+          $('trial-key').textContent = r.key; $('trial-end').textContent = r.until; step(3);
+        });
+      },
+      copy: function () {
+        var k = $('trial-key').textContent;
+        (navigator.clipboard ? navigator.clipboard.writeText(k) : Promise.reject()).then(function () { msg('Copied.', 'ok'); }, function () { msg('Select the code and copy it.', ''); });
+      }
+    };
+  })();
+  // Show the button only while the trial is open.
+  hkApi('/api/trial/status', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+    if (!d || !d.open) return;
+    document.documentElement.classList.add('trial-on');
+    var u = new Date(d.until + 'T00:00:00Z');
+    document.getElementById('trial-until').textContent = u.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  }).catch(function () { });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') Trial.close();
+    if (e.key === 'Enter' && document.getElementById('trial-modal').classList.contains('open')) {
+      if (document.getElementById('trial-s1').classList.contains('on')) Trial.start();
+      else if (document.getElementById('trial-s2').classList.contains('on')) Trial.verify();
+    }
+  });
+</script>
+<div class="trial-modal" id="sub-modal" role="dialog" aria-modal="true" aria-labelledby="sub-title" onclick="if (event.target === this) Sub.close()">
+  <div class="trial-box" dir="ltr" lang="en">
+    <button class="x" type="button" aria-label="Close" onclick="Sub.close()">×</button>
+    <div class="trial-step on" id="sub-s1">
+      <h3 id="sub-title">Subscribe — <span class="sub-plan"></span></h3>
+      <p>Continue with Google, or enter your email and we will send you a confirmation code. Your access code will be sent to this email.</p>
+      <p class="sub-price" id="sub-price"></p>
+      <div class="sub-google" id="sub-google" hidden></div>
+      <div class="sub-or" id="sub-or" hidden>or use your email</div>
+      <input id="sub-email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com">
+      <input id="sub-promo" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="Referral or promo code (optional)" style="margin-top:8px;text-transform:uppercase" onchange="Promo.apply(this.value, true)">
+      <div id="sub-turnstile" class="cf-turnstile" data-sitekey="0x4AAAAAAGOwWkvZcNo7GlSi" data-theme="auto" data-size="flexible" style="margin:10px 0"></div>
+      <button class="btn btn-primary" type="button" id="sub-send" onclick="Sub.start()">Send confirmation code</button>
+      <p class="trial-fine">We use your email for this order and to send your access code. See our <a href="privacy.html#subscription">privacy policy</a>.</p>
+    </div>
+    <div class="trial-step" id="sub-s2">
+      <h3>Check your email</h3>
+      <p>We sent a 6-digit code to <b id="sub-to"></b>. It expires in 10 minutes. Check your spam folder if you do not see it.</p>
+      <input id="sub-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code">
+      <button class="btn btn-primary" type="button" id="sub-check" onclick="Sub.verify()">Confirm</button>
+      <p class="trial-fine"><a href="#" onclick="Sub.step(1); return false;">Use another email</a></p>
+    </div>
+    <div class="trial-step" id="sub-s3">
+      <h3>Your invoice</h3>
+      <div class="inv">
+        <div class="inv-row"><span>Order</span><b id="inv-id"></b></div>
+        <div class="inv-row"><span>Plan</span><b id="inv-plan"></b></div>
+        <div class="inv-row" id="inv-code-row" hidden><span>Code</span><b id="inv-code"></b></div>
+        <div class="inv-row"><span>Amount</span><b id="inv-amount"></b></div>
+        <div class="inv-row"><span>Email</span><b id="inv-email"></b></div>
+      </div>
+      <div class="inv">
+        <h4>Pay by bank transfer</h4>
+        <div class="inv-row"><span>Bank</span><b id="inv-bank"></b></div>
+        <div class="inv-row"><span>Account no.</span><b><span id="inv-account"></span><button type="button" onclick="Sub.copy('inv-account')">Copy</button></b></div>
+        <div class="inv-row"><span>Account name</span><b id="inv-holder" dir="rtl" lang="ar"></b></div>
+      </div>
+      <div class="must">
+        <b>Important:</b> in the transfer comment, write exactly:
+        <b class="ar" id="inv-note" dir="rtl" lang="ar"></b>
+        <div style="text-align:center"><button class="btn btn-ghost" type="button" style="width:auto;padding:6px 14px;font-size:13px" onclick="Sub.copy('inv-note')">Copy comment</button></div>
+      </div>
+      <div class="hk-hours"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>We review payments every day from <b>8 AM to 8 PM</b> (Sudan time). Requests sent after 8 PM are answered the next morning.</span></div>
+      <label class="hk-drop" id="hk-drop"><span class="hk-drop-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 13v8"/><path d="M4 14.9A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.24"/><path d="m8 17 4-4 4 4"/></svg></span><span style="flex:1;min-width:0"><b id="hk-drop-title">Choose the payment notice</b><span id="hk-drop-name">Screenshot or PDF · up to 5 MB</span></span><input class="sub-file" id="sub-file" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"></label>
+      <button class="btn btn-primary" type="button" id="sub-pay" onclick="Sub.pay()">Subscribe</button>
+      <p class="trial-fine">Closed the page? Your order is saved on this device — tap Subscribe again to continue. <a href="#" onclick="Sub.reset(); return false;">Start a new order</a></p>
+    </div>
+    <div class="trial-step" id="sub-s4">
+      <h3>Thank you</h3>
+      <p>Your request <b id="done-id"></b> is <b>under review</b>. When we confirm the payment, you will receive an email at <b id="done-email"></b> with your access code.</p>
+      <p>We review payments every day from 8 AM to 8 PM (Sudan time). Requests sent after 8 PM are answered the next morning.</p>
+      <button class="btn btn-ghost" type="button" onclick="Sub.close()">Close</button>
+    </div>
+    <p class="trial-msg" id="sub-msg" aria-live="polite"></p>
+  </div>
+</div>
+<script>
+  // Paid subscription: plan -> email code -> invoice with bank details -> payment notice upload (/api/sub/*, site-worker/sub.js).
+  window.Sub = (function () {
+    var $ = function (id) { return document.getElementById(id); };
+    var NAMES = { m1: '1 month', m6: '6 months' };
+    var plan = 'm1', email = '', order = null;
+    function load() { try { return JSON.parse(localStorage.getItem('hk_order') || 'null'); } catch (e) { return null; } }
+    function save(o) { try { if (o) localStorage.setItem('hk_order', JSON.stringify(o)); else localStorage.removeItem('hk_order'); } catch (e) { } }
+    function msg(t, kind) { var m = $('sub-msg'); m.textContent = t || ''; m.className = 'trial-msg' + (kind ? ' ' + kind : ''); }
+    function step(n) { [1, 2, 3, 4].forEach(function (i) { $('sub-s' + i).classList.toggle('on', i === n); }); msg(''); }
+    function post(path, body) {
+      return hkApi('/api/sub/' + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+        .then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
+        .catch(function () { return { ok: false, message: 'No connection. Please try again.' }; });
+    }
+    function busy(id, on, text) { var b = $(id); b.disabled = on; if (text) b.textContent = text; }
+    // Google sign-in (Google Identity Services): the button only shows when Google's script loads.
+    // The server checks the Google ID token and makes the order without the emailed code (/api/sub/google).
+    var GOOGLE_CLIENT = '285740597724-k3h55c666e8rkrkjsj8ao2hdl4vd10f1.apps.googleusercontent.com', gsiState = 0;
+    function gsiButton() {
+      try {
+        google.accounts.id.initialize({ client_id: GOOGLE_CLIENT, callback: function (r) { Sub.google(r); }, ux_mode: 'popup', auto_select: false, cancel_on_tap_outside: true });
+        var box = $('sub-google'); box.hidden = false; box.innerHTML = '';
+        google.accounts.id.renderButton(box, { theme: 'outline', size: 'large', text: 'continue_with', shape: 'pill', logo_alignment: 'center', width: Math.min(400, Math.max(220, box.offsetWidth || 320)) });
+        $('sub-or').hidden = false; gsiState = 2;
+      } catch (e) { gsiState = 3; }
+    }
+    function gsi() {
+      // Only on the addresses listed for the web client (hakeemsim.com, www, hakeemsim.github.io; owner 2026-12-30).
+      if (!/^((www\.)?hakeemsim\.com|hakeemsim\.github\.io)$/.test(location.hostname)) return;
+      if (gsiState === 2) return;
+      if (window.google && google.accounts && google.accounts.id) { gsiButton(); return; }
+      if (gsiState) return;
+      gsiState = 1;
+      var sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true; sc.defer = true;
+      sc.onload = function () { if ($('sub-modal').classList.contains('open')) gsiButton(); else gsiState = 0; };
+      sc.onerror = function () { gsiState = 3; };
+      document.head.appendChild(sc);
+    }
+    function showInvoice(o) {
+      var v = o.invoice;
+      $('inv-id').textContent = v.id; $('inv-plan').textContent = v.plan;
+      $('inv-amount').textContent = v.amount + (v.usdt ? ' or ' + v.usdt + ' USDT' : '');
+      $('inv-code-row').hidden = !v.code; $('inv-code').textContent = v.code ? v.code + (v.discount > 0 ? ' (−' + v.discount + '%, was ' + v.base + ')' : '') : '';
+      $('inv-email').textContent = v.email; $('inv-bank').textContent = v.bank; $('inv-account').textContent = v.account;
+      $('inv-holder').textContent = v.holder; $('inv-note').textContent = v.note; $('sub-file').value = '';
+      step(3);
+    }
+    return {
+      step: step,
+      open: function (p) {
+        plan = p; document.querySelectorAll('.sub-plan').forEach(function (el) { el.textContent = NAMES[p]; });
+        $('sub-promo').value = Promo.code || ''; Promo.showModalPrice(p);
+        $('sub-modal').classList.add('open');
+        order = load();
+        if (order && order.plan === p && order.invoice) { showInvoice(order); return; }
+        step(1); gsi();
+      },
+      close: function () { $('sub-modal').classList.remove('open'); },
+      reset: function () { save(null); order = null; step(1); },
+      start: function () {
+        email = ($('sub-email').value || '').trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { msg('Please enter a valid email address.', 'err'); return; }
+        var token = '';
+        try { token = (window.turnstile && turnstile.getResponse('#sub-turnstile')) || ''; } catch (e) { }
+        if (window.turnstile && !token) { msg('Please complete the check above the button, then try again.', 'err'); return; }
+        busy('sub-send', true, 'Sending…');
+        var promo = ($('sub-promo').value || '').trim().toUpperCase();
+        post('start', { email: email, plan: plan, turnstile: token, code: promo }).then(function (r) {
+          busy('sub-send', false, 'Send confirmation code');
+          try { if (window.turnstile) turnstile.reset('#sub-turnstile'); } catch (e) { }
+          if (!r.ok) { msg(r.message || 'Something went wrong. Please try again.', 'err'); return; }
+          $('sub-to').textContent = email; step(2); $('sub-code').value = ''; $('sub-code').focus();
+        });
+      },
+      verify: function () {
+        var code = ($('sub-code').value || '').replace(/\D/g, '');
+        if (code.length !== 6) { msg('Enter the 6-digit code from the email.', 'err'); return; }
+        busy('sub-check', true, 'Checking…');
+        post('verify', { email: email, code: code }).then(function (r) {
+          busy('sub-check', false, 'Confirm');
+          if (!r.ok) { msg(r.message || 'Something went wrong. Please try again.', 'err'); return; }
+          order = { plan: plan, token: r.token, invoice: r.invoice }; save(order); showInvoice(order);
+        });
+      },
+      google: function (resp) {
+        if (!resp || !resp.credential) { msg('Google sign-in did not finish. Please try again or use your email.', 'err'); return; }
+        var promo = ($('sub-promo').value || '').trim().toUpperCase();
+        msg('Checking your Google account…', '');
+        post('google', { credential: resp.credential, plan: plan, code: promo }).then(function (r) {
+          if (!r.ok) { msg(r.message || 'Something went wrong. Please try again.', 'err'); return; }
+          email = r.email || (r.invoice && r.invoice.email) || '';
+          order = { plan: plan, token: r.token, invoice: r.invoice }; save(order); showInvoice(order);
+        });
+      },
+      pay: function () {
+        var f = $('sub-file').files && $('sub-file').files[0];
+        if (!order) { step(1); return; }
+        if (!f) { msg('Please choose the payment notice first (screenshot or PDF).', 'err'); return; }
+        if (f.size > 5 * 1024 * 1024) { msg('The file is too large. The limit is 5 MB.', 'err'); return; }
+        busy('sub-pay', true, 'Sending…');
+        // The notice goes as the raw file behind a short header line, not as a form: the Sudani bridge cannot pass
+        // forms on (owner report 2026-12-30, "لا يقبل"). A large photo is made smaller first, because the bridge
+        // takes up to 1 MB.
+        smaller(f).then(function (file) {
+          var head = 'HKR1\n' + JSON.stringify({ order: order.invoice.id, token: order.token }) + '\n';
+          return hkApi('/api/sub/receipt', { method: 'POST', headers: { 'content-type': 'application/octet-stream' }, body: new Blob([head, file]) });
+        }).then(function (r) {
+          if (r.status === 413) return { ok: false, message: 'The file is too large for this network. Please send a screenshot of the notice instead.' };
+          return r.json().catch(function () { return { ok: false }; });
+        })
+          .catch(function () { return { ok: false, message: 'No connection. Please try again.' }; })
+          .then(function (r) {
+            busy('sub-pay', false, 'Subscribe');
+            if (!r.ok) { msg(r.message || 'Something went wrong. Please try again.', 'err'); return; }
+            $('done-id').textContent = order.invoice.id; $('done-email').textContent = order.invoice.email;
+            save(null); order = null; step(4);
+          });
+      },
+      copy: function (id) {
+        var k = $(id).textContent;
+        (navigator.clipboard ? navigator.clipboard.writeText(k) : Promise.reject()).then(function () { msg('Copied.', 'ok'); }, function () { msg('Select the text and copy it.', ''); });
+      }
+    };
+  })();
+  // A photo over 900 KB is redrawn as a JPEG (longest side up to 1800 px) so it passes the Sudani bridge's 1 MB limit.
+  // A PDF or a small photo is sent as it is.
+  function smaller(f) {
+    if (!/^image\/(jpeg|png|webp)$/.test(f.type) || f.size <= 900 * 1024 || !window.createImageBitmap) return Promise.resolve(f);
+    return createImageBitmap(f).then(function (bm) {
+      var k = Math.min(1, 1800 / Math.max(bm.width, bm.height)), c = document.createElement('canvas');
+      c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k); c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height);
+      var q = [0.85, 0.75, 0.65, 0.55];
+      var next = function (i) {
+        return new Promise(function (ok) { c.toBlob(ok, 'image/jpeg', q[i]); }).then(function (b) {
+          if (!b) return f; if (b.size <= 900 * 1024 || i === q.length - 1) return b; return next(i + 1);
+        });
+      };
+      return next(0);
+    }).catch(function () { return f; });
+  }
+  // Prices in SDG come from the owner's dollar rate; a referral or promo code shows the discounted price.
+  window.Promo = (function () {
+    var base = { m1: 50000, m6: 240000 }, final = null, fmt = function (n) { return Number(n).toLocaleString('en-US'); };
+    function paint() {
+      ['m1', 'm6'].forEach(function (id) {
+        var f = final ? final[id] : base[id];
+        document.querySelectorAll('[data-sdg="' + id + '"]').forEach(function (el) { el.textContent = fmt(f); });
+        document.querySelectorAll('[data-was="' + id + '"]').forEach(function (el) { el.hidden = !final; el.textContent = final ? fmt(base[id]) : ''; });
+      });
+      document.querySelectorAll('[data-month6]').forEach(function (el) { el.textContent = fmt(Math.round((final ? final.m6 : base.m6) / 6 / 100) * 100); });
+      document.querySelectorAll('[data-sdg1]').forEach(function (el) { el.textContent = fmt(final ? final.m1 : base.m1); });
+    }
+    function say(t, kind) { var m = document.getElementById('promo-msg'); if (m) { m.textContent = t || ''; m.className = 'promo-msg' + (kind ? ' ' + kind : ''); } }
+    return {
+      code: '',
+      setBase: function (plans) { plans.forEach(function (p) { base[p.id] = p.sdg; }); paint(); },
+      showModalPrice: function (p) {
+        Promo.modalPlan = p; var el = document.getElementById('sub-price'); if (!el) return;
+        var f = final ? final[p] : base[p];
+        el.innerHTML = 'Price today: <b>' + fmt(f) + ' SDG</b>' + (final ? ' <s>' + fmt(base[p]) + '</s> <span class="sub-codechip">' + Promo.code + '</span>' : '');
+      },
+      apply: function (raw, fromModal) {
+        var input = document.getElementById('promo-in');
+        var code = String(raw != null ? raw : (input && input.value) || '').trim().toUpperCase();
+        if (!code) { Promo.code = ''; final = null; paint(); say(''); return; }
+        say('Checking…');
+        hkApi('/api/sub/code?code=' + encodeURIComponent(code), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+          if (!d || !d.ok) { Promo.code = ''; final = null; paint(); say((d && d.message) || 'This code is not valid.', 'err'); if (fromModal) Promo.modalMsg((d && d.message) || 'This code is not valid.'); return; }
+          // a partner code outside a campaign gives no discount (owner, 2026-12-07): normal price, the sale still counts
+          Promo.code = d.code; final = d.discountPct > 0 ? { m1: d.plans.m1.final, m6: d.plans.m6.final } : null;
+          ['m1', 'm6'].forEach(function (id) { base[id] = d.plans[id].base; });
+          var until = d.until ? ' until ' + new Date(d.until).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }) : '';
+          paint(); say(d.discountPct > 0 ? '✓ Code ' + d.code + ': ' + d.discountPct + '% off' + until : '✓ Code ' + d.code + ' applied', 'ok');
+          if (input) input.value = d.code;
+          var mp = document.getElementById('sub-promo'); if (mp) mp.value = d.code;
+          var open = document.getElementById('sub-modal'); if (open && open.classList.contains('open')) Promo.showModalPrice(Promo.modalPlan || 'm1');
+        }).catch(function () { say('No connection. Please try again.', 'err'); });
+      },
+      modalMsg: function (t) { var m = document.getElementById('sub-msg'); if (m) { m.textContent = t; m.className = 'trial-msg err'; } }
+    };
+  })();
+  (function () { var m = location.search.match(/[?&]code=([A-Za-z0-9-]{3,24})/); if (m) { var i = document.getElementById('promo-in'); if (i) i.value = m[1].toUpperCase(); Promo.apply(m[1]); } })();
+  // no server answered (owner, 2026-12-30): the Plans section still shows, with the prices written on this page
+  var plansSeen = false;
+  var plansAnyway = function () {
+    if (plansSeen || document.documentElement.classList.contains('in-app')) return; plansSeen = true;
+    document.documentElement.classList.add('sub-on');
+    if (location.hash === '#pricing') { var pr = document.getElementById('pricing'); if (pr) setTimeout(function () { pr.scrollIntoView({ block: 'start' }); }, 50); }
+  };
+  setTimeout(plansAnyway, 20000);
+  hkApi('/api/sub/plans', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+    if (d && d.ready) {
+      document.documentElement.classList.add('sub-on');
+      if (location.hash === '#pricing') { var pr = document.getElementById('pricing'); if (pr) setTimeout(function () { pr.scrollIntoView({ block: 'start' }); }, 50); }
+    }
+    plansSeen = true;
+    if (d && d.plans) { if (!Promo.code) Promo.setBase(d.plans); }
+    if (d && d.rateUpdated) { var w = document.getElementById('rate-when'); if (w) w.textContent = 'Prices last updated: ' + new Date(d.rateUpdated).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) + '.'; }
+    (d && d.plans || []).forEach(function (p) {
+      var el = document.querySelector('[data-usdt="' + p.id + '"]'); if (!el || !p.usdt) return;
+      el.textContent = p.id === 'm1' ? 'or ' + p.usdt + ' USDT' : ' · or ' + p.usdt + ' USDT';
+    });
+  }).catch(function () { plansAnyway(); });
+  document.addEventListener('keydown', function (e) {
+    if (!document.getElementById('sub-modal').classList.contains('open')) return;
+    if (e.key === 'Escape') Sub.close();
+    if (e.key === 'Enter') {
+      if (document.getElementById('sub-s1').classList.contains('on')) Sub.start();
+      else if (document.getElementById('sub-s2').classList.contains('on')) Sub.verify();
+    }
+  });
+</script>
+<script>
+  // hk-modal-v2: step indicator for the subscription window + file name in the drop zone
+  (function () {
+    var box = document.querySelector('#sub-modal .trial-box'); if (!box) return;
+    var bar = document.createElement('div'); bar.className = 'hk-steps'; bar.innerHTML = '<i></i><i></i><i></i><i></i>';
+    var x = box.querySelector('.x'); box.insertBefore(bar, x ? x.nextSibling : box.firstChild);
+    var labels = ['Step 1 of 4 · Email', 'Step 2 of 4 · Confirm', 'Step 3 of 4 · Pay', 'Done'];
+    [1, 2, 3, 4].forEach(function (n) {
+      var s = document.getElementById('sub-s' + n); if (!s) return;
+      var l = document.createElement('p'); l.className = 'hk-step-lbl'; l.textContent = labels[n - 1]; s.insertBefore(l, s.firstChild);
+    });
+    function upd() {
+      var cur = 1; [1, 2, 3, 4].forEach(function (n) { var s = document.getElementById('sub-s' + n); if (s && s.classList.contains('on')) cur = n; });
+      Array.prototype.forEach.call(bar.children, function (b, i) { b.classList.toggle('on', i < cur); });
+    }
+    if (window.MutationObserver) [1, 2, 3, 4].forEach(function (n) { var s = document.getElementById('sub-s' + n); if (s) new MutationObserver(upd).observe(s, { attributes: true, attributeFilter: ['class'] }); });
+    upd();
+    var f = document.getElementById('sub-file'), drop = document.getElementById('hk-drop');
+    if (f && drop) f.addEventListener('change', function () {
+      var x = f.files && f.files[0];
+      drop.classList.toggle('has', !!x);
+      document.getElementById('hk-drop-title').textContent = x ? 'Payment notice ready ✓' : 'Choose the payment notice';
+      document.getElementById('hk-drop-name').textContent = x ? x.name + ' · ' + Math.max(1, Math.round(x.size / 1024)) + ' KB' : 'Screenshot or PDF · up to 5 MB';
+    });
+  })();
+</script>
+<script>
+  // Voice samples: one plays at a time; the button shows progress (owner, 2026-11-30)
+  (function () {
+    var PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',
+        PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
+    var audio = null, current = null;
+    function reset(b) { if (!b) return; b.classList.remove('playing'); b.querySelector('.pp').innerHTML = PLAY; b.querySelector('.bar i').style.width = '0'; }
+    document.querySelectorAll('.sample').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (current === b && audio) {
+          if (audio.paused) { audio.play(); b.querySelector('.pp').innerHTML = PAUSE; } else { audio.pause(); b.querySelector('.pp').innerHTML = PLAY; }
+          return;
+        }
+        if (audio) { audio.pause(); reset(current); }
+        var a = new Audio(b.getAttribute('data-src')); audio = a; current = b;
+        b.classList.add('playing'); b.querySelector('.pp').innerHTML = PAUSE;
+        a.addEventListener('timeupdate', function () { if (a.duration) b.querySelector('.bar i').style.width = (a.currentTime / a.duration * 100) + '%'; });
+        a.addEventListener('ended', function () { reset(b); if (audio === a) { current = null; audio = null; } });
+        a.play().catch(function () { reset(b); if (audio === a) { current = null; audio = null; } });
+      });
+    });
+  })();
+</script>
+<script>
+  (function () {
+    var h = document.documentElement;
+    document.getElementById('lang').addEventListener('click', function () {
+      var l = h.lang === 'ar' ? 'en' : 'ar'; h.lang = l; h.dir = l === 'ar' ? 'rtl' : 'ltr';
+      try { localStorage.setItem('hk_lang', l); } catch (e) { }
+    });
+  })();
+</script>
+<script>
+  // Every Download button opens the install page (install.html), whose button picks Cloudflare, the Sudani bridge or
+  // GitHub (owner, 2026-12-30).
+</script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+</body>
+</html>
