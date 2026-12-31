@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
   push:
     branches: ["claude/**"]
-    paths: [".github/workflows/site-counts.yml", ".github/scripts/site_counts.py"]
+    paths: [".github/workflows/site-counts.yml", ".github/scripts/site_counts.py", ".github/scripts/make_ar.py"]
 permissions:
   contents: write
 concurrency:
@@ -32,19 +32,19 @@ jobs:
           pip install --quiet pillow
           curl -sfL -m 60 -o ReadexPro.ttf "https://github.com/google/fonts/raw/main/ofl/readexpro/ReadexPro%5BHEXP%2Cwght%5D.ttf"
       - name: Rewrite the page and draw the picture
-        run: python3 .github/scripts/site_counts.py counts.json --image && git diff --stat
+        run: python3 .github/scripts/site_counts.py counts.json --image && python3 .github/scripts/make_ar.py && git diff --stat
       - name: Commit (main only)
         if: github.ref == 'refs/heads/main'
         run: |
-          git add index.html assets/og-share.jpg
+          git add index.html cases.html exams.html learning.html ar/ assets/og-share.jpg
           if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
           git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
           git commit -qm "Case numbers for link previews: $(python3 -c "import json;d=json.load(open('counts.json'));print(d['cases'],'cases,',d['specialties'],'specialties')")"
-          git push -q origin HEAD:main
+          git pull -q --rebase origin main && git push -q origin HEAD:main
       - name: Keep the drawing on a preview branch (claude/* only, not merged anywhere)
         if: github.ref != 'refs/heads/main'
         run: |
-          mkdir -p /tmp/p && cp index.html assets/og-share.jpg counts.json /tmp/p/ && cd /tmp/p
+          mkdir -p /tmp/p && cp -r index.html ar assets/og-share.jpg counts.json /tmp/p/ && cd /tmp/p
           git init -q -b main . && git config user.name "preview-bot" && git config user.email "preview-bot@users.noreply.github.com"
           git add . && git commit -qm "Site counts preview for ${GITHUB_SHA::7}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/preview/site-counts

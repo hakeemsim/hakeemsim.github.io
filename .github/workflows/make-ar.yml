@@ -1,0 +1,29 @@
+# Keeps the Arabic copy of the site (ar/) in step with the English pages (owner, 2026-12-31). Every page holds both
+# languages; ar/ differs only in the language, title, description, canonical address and structured data that Google
+# reads. Runs when a page changes on main (a release changes install.html, for example) and commits ar/ when it changed.
+name: Arabic pages
+on:
+  push:
+    branches: [main]
+    paths: ["*.html", ".github/scripts/make_ar.py"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: site-counts
+  cancel-in-progress: false
+jobs:
+  ar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make ar/
+        run: python3 .github/scripts/make_ar.py
+      - name: Commit ar/ when it changed
+        run: |
+          git add ar/
+          if git diff --cached --quiet; then echo "ar/ is up to date"; exit 0; fi
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git commit -qm "Arabic pages: ar/ made from the English pages"
+          git pull -q --rebase origin main && git push -q origin HEAD:main

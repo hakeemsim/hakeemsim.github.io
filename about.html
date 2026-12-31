@@ -6,20 +6,24 @@
   // Language: ?lang= wins, then the visitor's saved choice, then the device language (the same as the home page).
   (function () {
     var h = document.documentElement, q = location.search.match(/[?&]lang=(ar|en)/), l = q ? q[1] : null;
+    if (!l && /^\/ar(\/|$)/.test(location.pathname)) l = 'ar'; // the Arabic copy of the site (owner, 2026-12-31)
     try { l = l || localStorage.getItem('hk_lang'); } catch (e) { }
     if (!l) l = /^ar\b/i.test((navigator.languages && navigator.languages[0]) || navigator.language || '') ? 'ar' : 'en';
     h.lang = l; h.dir = l === 'ar' ? 'rtl' : 'ltr';
   })();
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>About &amp; Methodology · Hakeem</title>
-<link rel="canonical" href="https://hakeemsim.com/about">
-<meta name="description" content="Who runs Hakeem, its educational purpose, clinical review status, case sources (PubMed Central, MultiCaRe) and scoring methodology.">
+<title data-ar="عن حكيم وطريقة العمل · حكيم">About &amp; Methodology · Hakeem</title>
+<link rel="canonical" href="https://hakeemsim.com/about" data-ar="https://hakeemsim.com/ar/about">
+<link rel="alternate" hreflang="en" href="https://hakeemsim.com/about">
+<link rel="alternate" hreflang="ar" href="https://hakeemsim.com/ar/about">
+<link rel="alternate" hreflang="x-default" href="https://hakeemsim.com/about">
+<meta name="description" content="Who runs Hakeem, its educational purpose, clinical review status, case sources (PubMed Central, MultiCaRe) and scoring methodology." data-ar="مين بيدير حكيم، وهدفه التعليمي، ومراجعة الحالات، ومصادرها (PubMed Central وMultiCaRe)، وطريقة حساب النقاط.">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Hakeem">
-<meta property="og:url" content="https://hakeemsim.com/about">
-<meta property="og:title" content="About &amp; Methodology · Hakeem">
-<meta property="og:description" content="Who runs Hakeem, its educational purpose, clinical review status, case sources (PubMed Central, MultiCaRe) and scoring methodology.">
+<meta property="og:url" content="https://hakeemsim.com/about" data-ar="https://hakeemsim.com/ar/about">
+<meta property="og:title" content="About &amp; Methodology · Hakeem" data-ar="عن حكيم وطريقة العمل · حكيم">
+<meta property="og:description" content="Who runs Hakeem, its educational purpose, clinical review status, case sources (PubMed Central, MultiCaRe) and scoring methodology." data-ar="مين بيدير حكيم، وهدفه التعليمي، ومراجعة الحالات، ومصادرها (PubMed Central وMultiCaRe)، وطريقة حساب النقاط.">
 <meta property="og:image" content="https://hakeemsim.com/assets/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">

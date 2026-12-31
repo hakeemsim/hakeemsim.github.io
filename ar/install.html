@@ -1,0 +1,211 @@
+<!doctype html>
+<!-- Arabic copy made from ../install.html by .github/scripts/make_ar.py. Edit ../install.html, not this file. -->
+<html lang="ar" dir="rtl" data-title-en="Install Hakeem on Android · Step by step" data-title-ar="ثبّت حكيم في أندرويد · خطوة بخطوة">
+<head>
+<meta charset="utf-8">
+<script>
+  // Language: ?lang= wins, then the visitor's saved choice, then the device language (the same as the home page).
+  (function () {
+    var h = document.documentElement, q = location.search.match(/[?&]lang=(ar|en)/), l = q ? q[1] : null;
+    if (!l && /^\/ar(\/|$)/.test(location.pathname)) l = 'ar'; // the Arabic copy of the site (owner, 2026-12-31)
+    try { l = l || localStorage.getItem('hk_lang'); } catch (e) { }
+    if (!l) l = /^ar\b/i.test((navigator.languages && navigator.languages[0]) || navigator.language || '') ? 'ar' : 'en';
+    h.lang = l; h.dir = l === 'ar' ? 'rtl' : 'ltr';
+  })();
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ثبّت حكيم في أندرويد · خطوة بخطوة</title>
+<link rel="canonical" href="https://hakeemsim.com/ar/install">
+<link rel="alternate" hreflang="en" href="https://hakeemsim.com/install">
+<link rel="alternate" hreflang="ar" href="https://hakeemsim.com/ar/install">
+<link rel="alternate" hreflang="x-default" href="https://hakeemsim.com/install">
+<meta name="description" content="كيف تثبّت تطبيق حكيم في أندرويد، وليه أندرويد بيطلع تحذير للتطبيقات من برّه Google Play، وكيف تتأكد إن الملف أصلي.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Hakeem">
+<meta property="og:url" content="https://hakeemsim.com/ar/install">
+<meta property="og:title" content="ثبّت حكيم في أندرويد · خطوة بخطوة">
+<meta property="og:description" content="كيف تثبّت تطبيق حكيم في أندرويد، وليه أندرويد بيطلع تحذير للتطبيقات من برّه Google Play، وكيف تتأكد إن الملف أصلي.">
+<meta property="og:image" content="https://hakeemsim.com/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hakeem: clinical case simulator for medical students">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/page.css">
+<style>
+  .lead { color:var(--muted); margin:0 0 18px; }
+  .dl { text-align:center; margin:22px 0 8px; }
+  .dl .btn { font-size:18px; padding:14px 26px; }
+  .dl .alt { display:block; margin-top:10px; font-size:14px; }
+  .facts { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:14px 0 4px; padding:0; list-style:none; }
+  .facts li { background:var(--card); border:1px solid var(--line); border-radius:999px; padding:4px 12px; font-size:13px; color:var(--muted); }
+  ol.steps { list-style:none; counter-reset:s; padding:0; margin:12px 0; }
+  ol.steps li { counter-increment:s; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 18px 14px 58px; margin:10px 0; position:relative; }
+  ol.steps li:before { content:counter(s); position:absolute; left:16px; top:14px; width:28px; height:28px; border-radius:50%; background:var(--ember); color:#fff; font-weight:700; text-align:center; line-height:28px; }
+  ol.steps b { display:block; margin-bottom:2px; }
+  ol.steps span { color:var(--muted); font-size:15px; }
+  .say { font-style:normal; background:rgba(226,88,36,.10); border-radius:6px; padding:1px 6px; color:var(--ink); }
+  code.hash { display:block; word-break:break-all; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:12.5px; margin:8px 0; }
+  .note { color:var(--muted); font-size:14px; }
+  html[dir="rtl"] ol.steps li { padding:14px 58px 14px 18px; }
+  html[dir="rtl"] ol.steps li:before { left:auto; right:16px; }
+</style>
+</head>
+<body>
+<header><a class="brand" href="./"><img src="../assets/icon-192.png" alt=""> HAKEEM</a><button class="lang-btn" id="lang" type="button" aria-label="Language / اللغة"><span class="t-en">العربية</span><span class="t-ar">English</span></button></header>
+<main class="t-en">
+<h1>Install Hakeem on Android</h1>
+<p class="lead">Four steps, about two minutes. Android shows a few warnings the first time because Hakeem is installed from this website and not from Google Play. Below, each warning is explained.</p>
+
+<div class="dl">
+  <a data-dl class="btn" href="https://github.com/hakeemsim/hakeemsim.github.io/releases/latest/download/Hakeem.apk">⬇ Download Hakeem (APK)</a>
+  <a class="alt" href="https://github.com/hakeemsim/hakeemsim.github.io/releases/latest/download/Hakeem.apk">Download not starting? Use the GitHub mirror</a>
+</div>
+<ul class="facts">
+  <li>Android 8.0 or newer</li>
+  <li>Download is about 1 MB</li>
+  <li>Sign in with email or Google</li>
+  <li>Works offline after the first sync</li>
+</ul>
+
+<h2>Install in four steps</h2>
+<ol class="steps">
+  <li><b>Download the file</b>
+    <span>Tap <i class="say">Download Hakeem (APK)</i> in your phone's browser. If the browser says this type of file can harm your device, tap <i class="say">Download anyway</i> (the wording differs by phone).</span></li>
+  <li><b>Open it</b>
+    <span>Tap <i class="say">Open</i> when the download finishes, or find <i class="say">Hakeem.apk</i> in your Downloads folder and tap it.</span></li>
+  <li><b>Allow this source, once</b>
+    <span>If Android says your phone is not allowed to install unknown apps from this source, tap <i class="say">Settings</i>, switch on <i class="say">Allow from this source</i>, then press back and tap <i class="say">Install</i>.</span></li>
+  <li><b>Let Google scan it</b>
+    <span>If Google Play Protect asks to scan the app, tap <i class="say">Scan app</i> and let the Google scan finish, then <i class="say">Install</i> and <i class="say">Open</i>. Connect to the internet on the first launch so the app can download the cases.</span></li>
+</ol>
+
+<h2>Why does Android warn me?</h2>
+<details open><summary>"Unknown app" and "Install from this source"</summary>
+<p>Android shows these for any app that does not come from Google Play. They do not mean the file is harmful; they ask you to confirm you trust the source. You can switch the permission off again in the phone's settings after installing.</p></details>
+<details><summary>"Google Play Protect: scan app" (the Google scan)</summary>
+<p>Google Play Protect is Google's built-in scanner on your phone. It may ask to scan an app it has not seen often. Choose <b>Scan app</b> and let the Google scan finish. You can also run it yourself at any time: open the <b>Play Store</b>, tap your profile picture, then <b>Play Protect</b> and <b>Scan</b>. Hakeem has no ads or tracking; see the <a href="privacy.html">Privacy Policy</a>.</p></details>
+<details><summary>Why isn't it on Google Play yet?</summary>
+<p>A Google Play version is in preparation. Until it is public, the app is installed directly from this website, and the same file is also on GitHub. When the Play version is available we will say so here and in the app.</p></details>
+
+<h2>Check that the file is genuine</h2>
+<details><summary>Compare the file's fingerprint (optional)</summary>
+<p>For version 1.4.9 the SHA-256 fingerprint is:</p>
+<code class="hash">d96a570214067a9ce320986767964a32d6abe414dd10ac4a324611476d245674</code>
+<p>Many phones show it in a file manager's details view, and apps such as a hash checker can compute it. Newer versions will list their own fingerprint on the release page on GitHub. Updates inside the app keep your progress.</p></details>
+
+<h2>Something went wrong?</h2>
+<details><summary>The download is slow or does not start</summary>
+<p>The download button tries a second route in Sudan by itself when the main server does not answer. If it is still slow, retry on a better connection, or use the GitHub mirror above.</p></details>
+<details><summary>"App not installed" or "Parse error"</summary>
+<p>Delete the downloaded file and download it again; the file may have been cut off. If Hakeem is already installed, update it from the same download rather than uninstalling, so your progress stays on the phone. The app needs Android 8.0 or newer.</p></details>
+<details><summary>I can't find the setting to allow installs</summary>
+<p>On most phones it is under <b>Settings → Apps → Special access → Install unknown apps</b>, then pick your browser. Menu names vary by brand.</p></details>
+
+<p class="cta"><a class="btn" href="https://wa.me/249910981837">💬 Stuck? Ask us on WhatsApp</a></p>
+<p class="note" style="text-align:center">Hakeem is an educational simulator for medical students. It does not replace clinical judgement or supervision.</p>
+</main>
+<main class="t-ar">
+<h1>ثبّت حكيم في أندرويد</h1>
+<p class="lead">أربع خطوات، حوالي دقيقتين. أندرويد بيعرض كم تحذير في أول مرة، لأن حكيم بيتثبّت من الموقع ده وما من Google Play. تحت شرحنا كل تحذير معناهو شنو.</p>
+
+<div class="dl">
+  <a data-dl class="btn" href="https://github.com/hakeemsim/hakeemsim.github.io/releases/latest/download/Hakeem.apk">⬇ حمّل حكيم (APK)</a>
+  <a class="alt" href="https://github.com/hakeemsim/hakeemsim.github.io/releases/latest/download/Hakeem.apk">التحميل ما بدأ؟ استعمل رابط GitHub البديل</a>
+</div>
+<ul class="facts">
+  <li>أندرويد 8 أو أحدث</li>
+  <li>حجم التحميل حوالي 1 ميغا</li>
+  <li>تسجيل الدخول بالإيميل أو جوجل</li>
+  <li>بيشتغل بدون إنترنت بعد أول تحميل</li>
+</ul>
+
+<h2>التثبيت في أربع خطوات</h2>
+<ol class="steps">
+  <li><b>حمّل الملف</b>
+    <span>اضغط <i class="say">حمّل حكيم (APK)</i> من متصفح تلفونك. لو المتصفح قال نوع الملف ده ممكن يضر جهازك، اضغط <i class="say">تنزيل على أي حال</i> (Download anyway). الكلام بيختلف من تلفون للتاني.</span></li>
+  <li><b>افتحو</b>
+    <span>اضغط <i class="say">فتح</i> (Open) لمن التحميل يخلص، أو أمشي لمجلد التنزيلات (Downloads) واضغط على <i class="say">Hakeem.apk</i>.</span></li>
+  <li><b>اسمح بالمصدر ده، مرة واحدة بس</b>
+    <span>لو أندرويد قال تلفونك ما مسموح ليهو يثبّت تطبيقات غير معروفة من المصدر ده، اضغط <i class="say">الإعدادات</i> (Settings)، وشغّل <i class="say">السماح من هذا المصدر</i> (Allow from this source)، وبعدها ارجع واضغط <i class="say">تثبيت</i> (Install).</span></li>
+  <li><b>خلّي جوجل يفحصو</b>
+    <span>لو Google Play Protect طلب يفحص التطبيق، اضغط <i class="say">فحص التطبيق</i> (Scan app) واستنى الفحص يخلص، وبعدها <i class="say">تثبيت</i> و<i class="say">فتح</i>. خليك متصل بالإنترنت في أول فتحة عشان التطبيق ينزّل الحالات.</span></li>
+</ol>
+
+<h2>ليه أندرويد بيحذّرني؟</h2>
+<details open><summary>«تطبيق غير معروف» و«التثبيت من هذا المصدر»</summary>
+<p>أندرويد بيعرض التحذيرات دي لأي تطبيق ما جاي من Google Play. ما معناها إن الملف ضار؛ هي بتطلب منك تأكّد إنك واثق في المصدر. وبعد التثبيت ممكن تقفل الإذن ده تاني من إعدادات التلفون.</p></details>
+<details><summary>«Google Play Protect: فحص التطبيق» (فحص جوجل)</summary>
+<p>Google Play Protect هو الفاحص بتاع جوجل الموجود في تلفونك. ممكن يطلب يفحص تطبيق ما شافو كتير. اختار <b>فحص التطبيق</b> (Scan app) واستنى الفحص يخلص. وممكن تشغّلو براك في أي وقت: افتح <b>Play Store</b>، واضغط صورة حسابك، وبعدها <b>Play Protect</b> و<b>فحص</b> (Scan). حكيم ما فيهو إعلانات ولا تتبّع؛ شوف <a href="privacy.html">سياسة الخصوصية</a>.</p></details>
+<details><summary>ليه حكيم ما في Google Play لسه؟</summary>
+<p>نسخة Google Play بتتجهز. لحدي ما تنزل للناس، التطبيق بيتثبّت مباشرة من الموقع ده، ونفس الملف موجود كمان في GitHub. لمن نسخة Play تجهز بنقول هنا وفي التطبيق.</p></details>
+
+<h2>اتأكد إن الملف أصلي</h2>
+<details><summary>قارن بصمة الملف (اختياري)</summary>
+<p>بصمة SHA-256 لنسخة 1.4.9 هي:</p>
+<code class="hash" dir="ltr">d96a570214067a9ce320986767964a32d6abe414dd10ac4a324611476d245674</code>
+<p>تلفونات كتيرة بتوريها في تفاصيل الملف في مدير الملفات، وفي تطبيقات بتحسبها زي تطبيقات فحص البصمة (hash checker). النسخ الجديدة بتكون بصمتها مكتوبة في صفحة الإصدار في GitHub. والتحديث من جوّه التطبيق بيحافظ على تقدمك.</p></details>
+
+<h2>في مشكلة؟</h2>
+<details><summary>التحميل بطيء أو ما بدأ</summary>
+<p>زرار التحميل بيجرب طريق تاني في السودان براهو لو السيرفر الأساسي ما رد. لو لسه بطيء، جرّب تاني في شبكة أحسن، أو استعمل رابط GitHub البديل فوق.</p></details>
+<details><summary>«لم يتم تثبيت التطبيق» أو «خطأ في التحليل» (Parse error)</summary>
+<p>امسح الملف المحمّل وحمّلو تاني؛ ممكن يكون اتقطع. لو حكيم متثبّت أصلًا، حدّثو من نفس التحميل بدل ما تمسحو، عشان تقدمك يفضل في التلفون. التطبيق محتاج أندرويد 8 أو أحدث.</p></details>
+<details><summary>ما لاقي الإعداد البيسمح بالتثبيت</summary>
+<p>في أغلب التلفونات بتلقاهو في <b>الإعدادات ← التطبيقات ← وصول خاص ← تثبيت التطبيقات غير المعروفة</b>، وبعدها اختار المتصفح بتاعك. أسماء القوائم بتختلف من شركة للتانية.</p></details>
+
+<p class="cta"><a class="btn" href="https://wa.me/249910981837">💬 واقف؟ اسألنا في واتساب</a></p>
+<p class="note" style="text-align:center">حكيم محاكي تعليمي لطلاب الطب. ما بيغني عن الحكم السريري ولا عن الإشراف.</p>
+</main>
+<footer><a href="help.html"><span class="t-en">Help</span><span class="t-ar">المساعدة</span></a> · <a href="about.html"><span class="t-en">About</span><span class="t-ar">عن حكيم</span></a> · <a href="privacy.html"><span class="t-en">Privacy</span><span class="t-ar">الخصوصية</span></a> · <a href="terms.html"><span class="t-en">Terms</span><span class="t-ar">الشروط</span></a></footer>
+<script src="../assets/lang.js"></script>
+<script>
+  // Download buttons (owner, 2026-12-30): the APK from Cloudflare (hakeemsim.com) when it answers, from the Sudani
+  // bridge (sd.hakeemsim.com) when Cloudflare does not, and from the GitHub release when neither answers.
+  // Both servers are checked once when the page opens; the button's own link (GitHub) works without JavaScript.
+  (function () {
+    var links = document.querySelectorAll('a[data-dl]');
+    if (!links.length || !window.fetch) return;
+    var BRIDGE = 'https://sd.hakeemsim.com/bridge.php?p=';
+    var onSite = /(^|\.)hakeemsim\.com$/.test(location.hostname);
+    var cfBase = onSite ? '' : 'https://hakeemsim.com';
+    var routes = [
+      { probe: cfBase + '/v1/app/latest.json', apk: cfBase + '/download/apk' },
+      { probe: BRIDGE + encodeURIComponent('/v1/app/latest.json'), apk: BRIDGE + encodeURIComponent('/v1/app/apk') }
+    ];
+    var state = routes.map(function () { return null; }); // null = still checking, true = answered, false = failed
+    var waiting = [];
+    var decide = function () {
+      // The first route in order that answered, once every route before it has failed.
+      for (var i = 0; i < routes.length; i++) {
+        if (state[i] === true) return routes[i].apk;
+        if (state[i] === null) return null;
+      }
+      return '';  // none answered: keep the GitHub link
+    };
+    var settle = function () {
+      var u = decide(); if (u === null) return;
+      if (u) links.forEach(function (a) { a.href = u; });
+      var w = waiting; waiting = []; w.forEach(function (f) { f(); });
+    };
+    routes.forEach(function (r, i) {
+      var c = window.AbortController ? new AbortController() : null;
+      var t = setTimeout(function () { if (c) c.abort(); state[i] = false; settle(); }, 8000);
+      fetch(r.probe, { cache: 'no-store', signal: c ? c.signal : undefined }).then(function (res) {
+        clearTimeout(t); state[i] = !!res.ok; settle();
+      }, function () { clearTimeout(t); state[i] = false; settle(); });
+    });
+    links.forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        if (decide() !== null) return;  // already decided: the link is right
+        e.preventDefault();
+        var go = function () { location.href = a.href; };
+        waiting.push(go);
+      });
+    });
+  })();
+</script>
+</body>
+</html>

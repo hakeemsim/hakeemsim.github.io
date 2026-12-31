@@ -6,6 +6,7 @@
   // Language: ?lang= wins, then the visitor's saved choice, then the device language (Arabic devices get Arabic).
   (function () {
     var h = document.documentElement, q = location.search.match(/[?&]lang=(ar|en)/), l = q ? q[1] : null;
+    if (!l && /^\/ar(\/|$)/.test(location.pathname)) l = 'ar'; // the Arabic copy of the site (owner, 2026-12-31)
     try { l = l || localStorage.getItem('hk_lang'); } catch (e) { }
     if (!l) l = /^ar\b/i.test((navigator.languages && navigator.languages[0]) || navigator.language || '') ? 'ar' : 'en';
     h.lang = l; h.dir = l === 'ar' ? 'rtl' : 'ltr';
@@ -32,15 +33,18 @@
   html:not(.sub-on) #pricing, html:not(.sub-on) .buy-only { display:none; }
 </style>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Hakeem: Clinical Case Simulator for Medical Students (Android) | حكيم</title>
-<link rel="canonical" href="https://hakeemsim.com/">
-<meta name="description" content="Hakeem is an interactive clinical case simulator for medical students and doctors: take the history, examine, stabilise, order tests, treat and make the diagnosis — then get scored.">
+<title data-ar="حكيم: محاكي الحالات السريرية وامتحانات المجلس الطبي السوداني لطلاب الطب">Hakeem: Clinical Case Simulator and Sudan Medical Council Past Exams | حكيم</title>
+<link rel="canonical" href="https://hakeemsim.com/" data-ar="https://hakeemsim.com/ar/">
+<link rel="alternate" hreflang="en" href="https://hakeemsim.com/">
+<link rel="alternate" hreflang="ar" href="https://hakeemsim.com/ar/">
+<link rel="alternate" hreflang="x-default" href="https://hakeemsim.com/">
+<meta name="description" content="Hakeem is an Android app for medical students and doctors in Sudan: 1,239 interactive clinical cases in 11 specialties, and Sudan Medical Council past exams (internship exam 2024 to 2026) with spaced review of your weak points." data-ar="حكيم تطبيق أندرويد لطلاب الطب والأطباء في السودان: 1,239 حالة سريرية تفاعلية في 11 تخصصًا، وامتحانات المجلس الطبي السوداني السابقة (امتحان الامتياز 2024 إلى 2026) مع مراجعة نقاط ضعفك.">
 <meta name="theme-color" content="#FAF7F4">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Hakeem">
-<meta property="og:url" content="https://hakeemsim.com/">
-<meta property="og:title" content="Hakeem: Clinical Case Simulator for Medical Students (Android)">
-<meta property="og:description" content="1,239 interactive clinical cases across 11 specialties, with an article for every case and Dr. Hakeem's voice. Practise real decisions, get instant feedback.">
+<meta property="og:url" content="https://hakeemsim.com/" data-ar="https://hakeemsim.com/ar/">
+<meta property="og:title" content="Hakeem: Clinical Case Simulator for Medical Students (Android)" data-ar="حكيم: محاكي حالات سريرية لطلاب الطب (أندرويد)">
+<meta property="og:description" content="1,239 interactive clinical cases across 11 specialties, with an article for every case and Dr. Hakeem's voice. Practise real decisions, get instant feedback." data-ar="1,239 حالة سريرية تفاعلية في 11 تخصصًا، مع مقالة لكل حالة وامتحانات المجلس الطبي السوداني السابقة.">
 <meta property="og:image" content="https://hakeemsim.github.io/assets/og-share.jpg?v=1239">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
@@ -50,7 +54,7 @@
 <meta name="twitter:image" content="https://hakeemsim.github.io/assets/og-share.jpg?v=1239">
 <script>
   (function () { var t = null; try { t = localStorage.getItem('hk_theme'); } catch (e) { }
-    var light = t ? t === 'light' : true; // light is the default
+    var light = t ? t === 'light' : !(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); // the phone's setting when nothing is saved (owner, 2026-12-31)
     document.documentElement.classList.add(light ? 'light' : 'dark'); })();
 </script>
 <link rel="icon" type="image/png" href="assets/favicon.png">
@@ -555,6 +559,8 @@
   .stage span { color:var(--muted); font-size:13.5px; }
   .stage.soon { opacity:.7; }
   .split-note { color:var(--muted); font-size:13.5px; margin:14px 0 0; }
+  .more-link { margin:14px 0 0; font-size:15px; font-weight:600; }
+  .more-link a { color:var(--pri); text-decoration:none; } .more-link a::after { content:" \2192"; } html[dir="rtl"] .more-link a::after { content:" \2190"; }
   @media (max-width: 760px) {
     .split, .split.flip { grid-template-columns:1fr; gap:22px; }
     .split.flip .split-shot { order:0; }
@@ -606,7 +612,7 @@
   @media (max-width: 560px) { .plans-strip { flex-direction:column; align-items:stretch; text-align:center; } .plans-strip .ps-go { justify-content:center; } }
   @media (prefers-reduced-motion: reduce) { .plans-strip { transition:none; } }
 </style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://hakeemsim.com/#org", "name": "Hakeem", "url": "https://hakeemsim.com/", "logo": "https://hakeemsim.com/assets/icon-512.png", "sameAs": ["https://www.facebook.com/hakeem.sim", "https://github.com/hakeemsim", "https://doi.org/10.5281/zenodo.24301376"], "founder": {"@type": "Person", "name": "Hago Azhari Elsheikh", "sameAs": "https://orcid.org/0009-0005-8776-4656"}}, {"@type": "WebSite", "@id": "https://hakeemsim.com/#site", "name": "Hakeem", "url": "https://hakeemsim.com/", "inLanguage": "en", "publisher": {"@id": "https://hakeemsim.com/#org"}}, {"@type": "MobileApplication", "name": "Hakeem", "alternateName": "Hakeem: Clinical Cases", "operatingSystem": "Android 8.0 or newer", "applicationCategory": "EducationalApplication", "url": "https://hakeemsim.com/", "image": "https://hakeemsim.com/assets/og-image.jpg", "publisher": {"@id": "https://hakeemsim.com/#org"}, "description": "Interactive clinical case simulator for medical students and doctors: take the history, examine, stabilise, order tests, treat and make the diagnosis, then get scored. 1,239 cases across 11 specialties, with an article for every case.", "audience": {"@type": "EducationalAudience", "educationalRole": "student"}, "offers": [{"@type": "Offer", "name": "1 month", "price": "50000", "priceCurrency": "SDG"}, {"@type": "Offer", "name": "6 months", "price": "240000", "priceCurrency": "SDG"}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://hakeemsim.com/#org", "name": "Hakeem", "url": "https://hakeemsim.com/", "logo": "https://hakeemsim.com/assets/icon-512.png", "sameAs": ["https://www.facebook.com/hakeem.sim", "https://github.com/hakeemsim", "https://doi.org/10.5281/zenodo.24301376"], "founder": {"@type": "Person", "name": "Hago Azhari Elsheikh", "sameAs": "https://orcid.org/0009-0005-8776-4656"}}, {"@type": "WebSite", "@id": "https://hakeemsim.com/#site", "name": "Hakeem", "url": "https://hakeemsim.com/", "inLanguage": ["en", "ar"], "publisher": {"@id": "https://hakeemsim.com/#org"}}, {"@type": "MobileApplication", "name": "Hakeem", "alternateName": ["Hakeem: Clinical Cases", "حكيم"], "operatingSystem": "Android 8.0 or newer", "applicationCategory": "EducationalApplication", "url": "https://hakeemsim.com/", "image": "https://hakeemsim.com/assets/og-image.jpg", "publisher": {"@id": "https://hakeemsim.com/#org"}, "description": "Interactive clinical case simulator for medical students and doctors: take the history, examine, stabilise, order tests, treat and make the diagnosis, then get scored. 1,239 cases across 11 specialties, with an article for every case.", "audience": {"@type": "EducationalAudience", "educationalRole": "student"}, "offers": [{"@type": "Offer", "name": "1 month", "price": "55500", "priceCurrency": "SDG"}, {"@type": "Offer", "name": "6 months", "price": "266000", "priceCurrency": "SDG"}], "inLanguage": ["en", "ar"], "featureList": ["Sudan Medical Council past exams: internship exam 2024, 2025 and 2026, with Local 1 and Local 2 coming", "Interactive clinical cases in 11 specialties", "Learning path with a placement test", "An article for every case", "Timed mock exams"]}]}</script>
 <script>
   // The trial and subscription API lives on the website server, reachable under several addresses; some networks block
   // some of them. Reads try all at once and keep the first that answers; sends start with that one.
@@ -718,6 +724,7 @@
         <li><span class="t-en">The next level opens when you pass every disease, every skill is at 70% and you score 70% or more in the level exam.</span><span class="t-ar">المستوى الجاي بيفتح لمن تنجح في كل الأمراض، وكل مهارة توصل 70%، وتجيب 70% أو أكتر في امتحان المستوى.</span></li>
         <li><span class="t-en">Your progress carries over from one stage to the next.</span><span class="t-ar">تقدمك بيمشي معاك من مرحلة للتانية.</span></li>
       </ul>
+      <p class="more-link"><a href="learning.html"><span class="t-en">How the learning path works</span><span class="t-ar">مسار التعلم بيشتغل كيف</span></a></p>
     </div>
   </div>
 </section>
@@ -741,6 +748,7 @@
         <li><b><span class="t-en">Tells you what to review</span><span class="t-ar">بيوريك تراجع شنو</span></b> <span class="t-en">and sends you to the Learning path, where each disease is taught with a case.</span><span class="t-ar">وبيوديك لمسار التعلم، وهناك كل مرض بيتدرّس بحالة.</span></li>
       </ul>
       <p class="split-note"><span class="t-en">Recalled questions, not official papers.</span><span class="t-ar">أسئلة متذكّرة من الامتحانات، وليست أوراقًا رسمية.</span></p>
+      <p class="more-link"><a href="exams.html"><span class="t-en">Past exams in detail: internship exam, Local 1 and Local 2</span><span class="t-ar">تفاصيل الامتحانات السابقة: الامتياز ولوكال 1 ولوكال 2</span></a></p>
     </div>
   </div>
 </section>
@@ -793,6 +801,7 @@
       <span class="chip"><span class="t-en">Dermatology</span><span class="t-ar">الجلدية</span><small data-spec="dermatology">89</small></span>
       <span class="chip"><span class="t-en">Ophthalmology</span><span class="t-ar">العيون</span><small data-spec="ophthalmology">90</small></span>
     </div>
+    <p class="more-link"><a href="cases.html"><span class="t-en">The cases in each specialty</span><span class="t-ar">الحالات في كل تخصص</span></a></p>
   </div>
 </section>
 
@@ -885,6 +894,7 @@
   <div class="wrap">
     <div><b><span class="t-en">Hakeem</span><span class="t-ar">حكيم</span></b> · © 2026 hakeemsim.com<br>
       <span class="t-en">Contact:</span><span class="t-ar">تواصل:</span> <a href="https://wa.me/249910981837">WhatsApp +249 91 098 1837</a><br>
+      <a href="exams.html"><span class="t-en">Past exams</span><span class="t-ar">الامتحانات السابقة</span></a> · <a href="cases.html"><span class="t-en">Clinical cases</span><span class="t-ar">الحالات السريرية</span></a> · <a href="learning.html"><span class="t-en">Learning path</span><span class="t-ar">مسار التعلم</span></a><br>
       <a href="help.html"><span class="t-en">Help</span><span class="t-ar">مساعدة</span></a> · <a href="about.html"><span class="t-en">About &amp; methodology</span><span class="t-ar">عن حكيم وطريقة العمل</span></a> · <a href="privacy.html"><span class="t-en">Privacy</span><span class="t-ar">الخصوصية</span></a> · <a href="terms.html"><span class="t-en">Terms</span><span class="t-ar">الشروط</span></a></div>
     <p class="disclaimer"><span class="t-en">Hakeem is an educational simulator for medical students and healthcare professionals. It is not a medical device and must not be used to make decisions about real patients.</span><span class="t-ar">حكيم محاكي تعليمي لطلاب الطب والعاملين في المجال الصحي. ليس جهازًا طبيًا، ولا يُستخدم لاتخاذ قرارات عن مرضى حقيقيين.</span></p>
   </div>

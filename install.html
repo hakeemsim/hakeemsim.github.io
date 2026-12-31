@@ -6,20 +6,24 @@
   // Language: ?lang= wins, then the visitor's saved choice, then the device language (the same as the home page).
   (function () {
     var h = document.documentElement, q = location.search.match(/[?&]lang=(ar|en)/), l = q ? q[1] : null;
+    if (!l && /^\/ar(\/|$)/.test(location.pathname)) l = 'ar'; // the Arabic copy of the site (owner, 2026-12-31)
     try { l = l || localStorage.getItem('hk_lang'); } catch (e) { }
     if (!l) l = /^ar\b/i.test((navigator.languages && navigator.languages[0]) || navigator.language || '') ? 'ar' : 'en';
     h.lang = l; h.dir = l === 'ar' ? 'rtl' : 'ltr';
   })();
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Install Hakeem on Android · Step by step</title>
-<link rel="canonical" href="https://hakeemsim.com/install">
-<meta name="description" content="How to install the Hakeem clinical case simulator on Android, why Android shows a warning for apps installed outside Google Play, and how to check the file is genuine.">
+<title data-ar="ثبّت حكيم في أندرويد · خطوة بخطوة">Install Hakeem on Android · Step by step</title>
+<link rel="canonical" href="https://hakeemsim.com/install" data-ar="https://hakeemsim.com/ar/install">
+<link rel="alternate" hreflang="en" href="https://hakeemsim.com/install">
+<link rel="alternate" hreflang="ar" href="https://hakeemsim.com/ar/install">
+<link rel="alternate" hreflang="x-default" href="https://hakeemsim.com/install">
+<meta name="description" content="How to install the Hakeem clinical case simulator on Android, why Android shows a warning for apps installed outside Google Play, and how to check the file is genuine." data-ar="كيف تثبّت تطبيق حكيم في أندرويد، وليه أندرويد بيطلع تحذير للتطبيقات من برّه Google Play، وكيف تتأكد إن الملف أصلي.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Hakeem">
-<meta property="og:url" content="https://hakeemsim.com/install">
-<meta property="og:title" content="Install Hakeem on Android · Step by step">
-<meta property="og:description" content="Four steps, about two minutes. What each Android warning means and how to check the file.">
+<meta property="og:url" content="https://hakeemsim.com/install" data-ar="https://hakeemsim.com/ar/install">
+<meta property="og:title" content="Install Hakeem on Android · Step by step" data-ar="ثبّت حكيم في أندرويد · خطوة بخطوة">
+<meta property="og:description" content="Four steps, about two minutes. What each Android warning means and how to check the file." data-ar="كيف تثبّت تطبيق حكيم في أندرويد، وليه أندرويد بيطلع تحذير للتطبيقات من برّه Google Play، وكيف تتأكد إن الملف أصلي.">
 <meta property="og:image" content="https://hakeemsim.com/assets/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">

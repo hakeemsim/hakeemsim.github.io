@@ -16,6 +16,8 @@ def rewrite(html, c):
     rules = [
         (r"(?:Over )?[\d,]+\+? interactive clinical cases across \d+ specialties", f"{n} interactive clinical cases across {s} specialties"),
         (r"(?:Over )?[\d,]+\+? cases across \d+ specialties", f"{n} cases across {s} specialties"),
+        (r"[\d,]+ interactive clinical cases in \d+ specialties", f"{n} interactive clinical cases in {s} specialties"),
+        (r"[\d,]+ حالة سريرية تفاعلية في \d+ تخصصًا", f"{n} حالة سريرية تفاعلية في {s} تخصصًا"),
         (r'(data-count="cases">)[\d,]+(<)', rf"\g<1>{n}\g<2>"),
         (r'(data-count="articles">)[\d,]+(<)', rf"\g<1>{a}\g<2>"),
         (r'(data-count="specialties">)\d+(<)', rf"\g<1>{s}\g<2>"),
@@ -67,7 +69,13 @@ def draw(c, out="assets/og-share.jpg", base="assets/og-image.jpg", font="ReadexP
 if __name__ == "__main__":
     c = json.load(open(sys.argv[1]))
     assert int(c["cases"]) > 0 and int(c["specialties"]) > 0, c
-    p = "index.html"; h = open(p, encoding="utf-8").read(); h2 = rewrite(h, c)
-    if h2 != h: open(p, "w", encoding="utf-8").write(h2)
+    changed = []
+    # the home page and the feature pages that carry the numbers (owner, 2026-12-31); the Arabic copies under ar/ are
+    # made from them afterwards by make_ar.py
+    for p in ("index.html", "cases.html", "exams.html", "learning.html"):
+        try: h = open(p, encoding="utf-8").read()
+        except FileNotFoundError: continue
+        h2 = rewrite(h, c)
+        if h2 != h: open(p, "w", encoding="utf-8").write(h2); changed.append(p)
     if "--image" in sys.argv: draw(c)
-    print("cases", c["cases"], "specialties", c["specialties"], "page changed" if h2 != h else "page unchanged")
+    print("cases", c["cases"], "specialties", c["specialties"], "changed: " + (", ".join(changed) or "none"))

@@ -4,6 +4,8 @@
 // with "ar-" in front, so privacy.html#account opens the right section in either language.
 (function () {
   var h = document.documentElement;
+  // the theme saved on the home page; with none, page.css follows the phone (owner, 2026-12-31)
+  try { var th = localStorage.getItem('hk_theme'); if (th === 'light' || th === 'dark') h.classList.add(th); } catch (e) { }
   function goHash() {
     var id = decodeURIComponent(location.hash.slice(1)).replace(/^ar-/, ''); if (!id) return;
     var el = document.getElementById(h.lang === 'ar' ? 'ar-' + id : id) || document.getElementById(id);
