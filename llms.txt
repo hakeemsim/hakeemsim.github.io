@@ -2,11 +2,11 @@
 
 > Hakeem is an Android app for medical students, interns and doctors in Sudan. It has interactive clinical cases in 11 specialties, an article for every case, a learning path with a placement test, and Sudan Medical Council past exams with spaced review of the student's weak points. It is an educational simulator, not a medical device. The site and the app are in English and Arabic.
 
-The case count on the home page is updated from the server every 30 minutes (1,239 cases in 11 specialties on 2026-12-31). The internship exam bank has recalled questions from the 2024, 2025 and 2026 papers with confirmed answers. They are not official papers, and Hakeem is not linked to the Sudan Medical Council.
+The case count on the home page is updated from the server every 30 minutes (1,239 cases in 11 specialties on 2026-12-31). The permanent exam bank has recalled questions from the 2024, 2025 and 2026 papers with confirmed answers. They are not official papers, and Hakeem is not linked to the Sudan Medical Council.
 
 ## Pages
 - [Home](https://hakeemsim.com/): what the app does, plans and download
-- [Past exams](https://hakeemsim.com/exams): Sudan Medical Council internship exam (also called the permanent registration exam) 2024 to 2026; Local 1 (registrar) and Local 2 (specialist) coming
+- [Past exams](https://hakeemsim.com/exams): Sudan Medical Council permanent exam (the permanent registration exam, also called the internship exam) 2024 to 2026; Local 1 (registrar) and Local 2 (specialist) coming
 - [Clinical cases](https://hakeemsim.com/cases): cases by specialty, what happens inside a case, scoring
 - [Learning path](https://hakeemsim.com/learning): placement test, units, spaced review, the 70% rule, four stages
 - [Help](https://hakeemsim.com/help): common questions

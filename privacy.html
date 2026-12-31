@@ -38,7 +38,7 @@
 <header><a class="brand" href="./"><img src="assets/icon-192.png" alt=""> HAKEEM</a><button class="lang-btn" id="lang" type="button" aria-label="Language / اللغة"><span class="t-en">العربية</span><span class="t-ar">English</span></button></header>
 <main class="t-en">
 <h1>Privacy Policy</h1>
-<p class="muted">Last updated: 30 December 2026</p>
+<p class="muted">Last updated: 31 December 2026</p>
 
 <p>Hakeem ("the app") is an educational clinical case simulator for medical students and healthcare professionals.
 This policy explains what data the app uses, why, and the choices you have. Section 10 covers our Facebook Page assistant, section 10a our TikTok account, and section 11 the free trial access code on our website. We keep data collection to the minimum
@@ -56,7 +56,7 @@ subscription follow you to a new phone (section 3c). The app does not ask for yo
 <p>The following is stored only on your device and is never sent to us, unless you are signed in (section 3c) or turn on "Back up &amp; restore progress" (section 3b):</p>
 <ul>
 <li>The name and photo you may add to the Home card (optional).</li>
-<li>Your case results, scores, exam history, levels and badges.</li>
+<li>Your case results, scores, exam history, levels and badges (past exam answers are also counted without your name, section 4a).</li>
 <li>Your settings, such as light or dark theme.</li>
 <li>Downloaded cases, articles and images, kept for offline use.</li>
 </ul>
@@ -116,6 +116,15 @@ hosted by Cloudflare). On networks that cannot reach Cloudflare, it also uses a 
 (sd.hakeemsim.com), which passes on the same requests and stores nothing from them. As with any website, the server and Cloudflare process your IP address and basic technical
 information (such as time of request) to deliver the content and protect the service from abuse. We do not use
 this to identify you.</p>
+
+<h2 id="answers">4a. Past exam answers, counted without names</h2>
+<p>From version 1.5.2, once a day the app sends our content server the past exam questions you answered since the
+last time, as each question's number and whether the answer was right, and how many questions you answered and got
+right in each subject. It sends no name, email, phone number or device number with them. The server adds them up
+for all students each night, and the app gets back two things: how many students answered each question right (so
+practice and the short mock exam pick questions at your level) and where students stand in each subject (so the
+exam plan can show where you stand among them). The single sends are deleted after a few days; only the totals are
+kept. The IP address of the send is used only to limit how often a phone can send, as in section 4.</p>
 
 <h2>5. Permissions</h2>
 <ul>
@@ -226,7 +235,7 @@ the app.</p>
 </main>
 <main class="t-ar">
 <h1>سياسة الخصوصية</h1>
-<p class="muted">آخر تحديث: 30 ديسمبر 2026</p>
+<p class="muted">آخر تحديث: 31 ديسمبر 2026</p>
 
 <p>حكيم («التطبيق») محاكي تعليمي للحالات السريرية لطلاب الطب والعاملين في المجال الصحي. السياسة دي بتوضّح التطبيق بيستعمل أي بيانات، وليه، والخيارات العندك. القسم 10 عن مساعد صفحتنا في فيسبوك، والقسم 10أ عن حسابنا في تيك توك، والقسم 11 عن كود التجربة المجاني في موقعنا. بنجمع أقل بيانات محتاجها التطبيق عشان يشتغل.</p>
 
@@ -241,7 +250,7 @@ the app.</p>
 <p>الحاجات دي بتتحفظ في جهازك بس وما بتتبعت لينا أبدًا، إلا لو سجّلت دخول (القسم 3ج) أو شغّلت «النسخ الاحتياطي واسترجاع التقدم» (القسم 3ب):</p>
 <ul>
 <li>الاسم والصورة البتضيفهم لبطاقة الصفحة الرئيسية (اختياري).</li>
-<li>نتائج حالاتك، ونقاطك، وسجل امتحاناتك، ومستوياتك، وشاراتك.</li>
+<li>نتائج حالاتك، ونقاطك، وسجل امتحاناتك، ومستوياتك، وشاراتك (إجابات الامتحانات السابقة كمان بتتعدّ بدون اسمك، القسم 4أ).</li>
 <li>إعداداتك، زي الوضع الفاتح أو الغامق.</li>
 <li>الحالات والمقالات والصور المحمّلة، المحفوظة عشان تستعملها بدون إنترنت.</li>
 </ul>
@@ -274,6 +283,9 @@ the app.</p>
 
 <h2>4. تحميل المحتوى</h2>
 <p>التطبيق بينزّل الحالات والمقالات والصور ومعلومات التحديث من سيرفر المحتوى بتاعنا (hakeemsim.com، المستضاف في Cloudflare). وفي الشبكات الما بتقدر توصل Cloudflare، بيستعمل كمان طريق بديل في السودان (sd.hakeemsim.com) بيمرّر نفس الطلبات وما بيحفظ أي شي منها. زي أي موقع، السيرفر وCloudflare بيعالجو عنوان الإنترنت (IP) بتاعك ومعلومات تقنية بسيطة (زي وقت الطلب) عشان يوصّلو المحتوى ويحمو الخدمة من سوء الاستعمال. ما بنستعمل ده عشان نعرف إنت منو.</p>
+
+<h2 id="ar-answers">4أ. إجابات الامتحانات السابقة، بتتعدّ بدون أسماء</h2>
+<p>من النسخة 1.5.2، مرة في اليوم التطبيق بيرسل لسيرفر المحتوى الأسئلة الجاوبتها من آخر مرة، كرقم السؤال وهل الإجابة صحيحة، وكم سؤال جاوبت وكم منها صاح في كل تخصص. ما بيرسل معاها اسم ولا إيميل ولا رقم تلفون ولا رقم الجهاز. السيرفر بيجمعها لكل الطلاب كل ليلة، والتطبيق بيستلم حاجتين: كم طالب جاوب كل سؤال صاح (عشان التمرين والامتحان التجريبي القصير يختارو أسئلة في مستواك)، ووين الطلاب في كل تخصص (عشان خطة الامتحان توريك إنت وين منهم). الرسايل الفردية بتتمسح بعد كم يوم، والمحفوظ بس المجموع. عنوان الإنترنت (IP) بيتستعمل بس عشان نحدد كم مرة التلفون يرسل، زي القسم 4.</p>
 
 <h2>5. الأذونات</h2>
 <ul>
